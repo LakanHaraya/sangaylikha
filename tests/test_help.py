@@ -38,3 +38,42 @@ def test_full_help_has_sections(capsys):
     assert "MGA OPSIYON" in captured.out
     assert "MGA HALIMBAWA" in captured.out
     assert "====" not in captured.out
+
+
+# ---------- v0.6.3: option help enrich ----------
+
+
+def test_option_help_has_examples(capsys):
+    """Option help — may 'Halimbawa:' section."""
+    from sangaylikha import i18n, locales  # noqa: F401
+    from sangaylikha.help import print_option_help
+
+    i18n.set_language("fil")
+    print_option_help("landas")
+    captured = capsys.readouterr()
+    assert "Halimbawa:" in captured.out
+    assert "sangaylikha -l src/" in captured.out
+
+
+def test_option_help_has_related(capsys):
+    """Option help — may 'Kaugnay:' section (kung may related)."""
+    from sangaylikha import i18n, locales  # noqa: F401
+    from sangaylikha.help import print_option_help
+
+    i18n.set_language("fil")
+    print_option_help("landas")
+    captured = capsys.readouterr()
+    assert "Kaugnay:" in captured.out
+    assert "-r, --resulta" in captured.out
+
+
+def test_option_help_no_related_when_empty(capsys):
+    """Option help — walang 'Kaugnay:' kung walang related flags."""
+    from sangaylikha import i18n, locales  # noqa: F401
+    from sangaylikha.help import print_option_help
+
+    i18n.set_language("fil")
+    print_option_help("bersiyon")
+    captured = capsys.readouterr()
+    assert "Halimbawa:" in captured.out
+    assert "Kaugnay:" not in captured.out

@@ -42,4 +42,7 @@ STRINGS = {
     "help.usage_label": "Usage",
     "syntax.options": "OPTIONS",
     "syntax.topic": "TOPIC",
+    # v0.6.3: Option help enrich
+    "help.option.examples_header": "Examples",
+    "help.option.related_header": "Related",
 }

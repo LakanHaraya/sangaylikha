@@ -17,30 +17,18 @@ sa pinakamababa):
 Ang `-i` ay palaging nananaig — kung tumugma ang pattern, isasama ang
 entry kahit nasa `DEFAULT_IGNORE`, `.gitignore`, o `-w` pa.
 
-## Built-in defaults — Mga automatic na babalewalain
+## Built-in defaults — Mga awtomatikong babalewalain
 
 Ito ang mga pattern na awtomatikong babalewalain, kahit walang
 configuration:
 
 ```text
-.git
-.svn
-.hg
-__pycache__
-*.pyc
-*.pyo
-*.egg-info
-.venv
-venv
-env
-node_modules
-.idea
-.vscode
-.DS_Store
-Thumbs.db
-.pio
-build
-dist
+.git                *.egg-info              .vscode
+.svn                .venv                   .DS_Store
+.hg                 venv                    Thumbs.db
+__pycache__         env                     .pio
+*.pyc               node_modules            build
+*.pyo               .idea                   dist
 ```
 
 **Tandaan:** Ang `--huwag-gitignore` ay hindi nag-aalis sa built-in
@@ -99,6 +87,23 @@ ma-force-include ng `-i` nang mag-isa.
 
 ```bash
 sangaylikha -i .vscode -i .vscode/settings.json
+```
+
+### Isama lahat gamit ang `"*"`
+
+Kung gusto mong isama ang **lahat ng files** (kasama ang `.git`, `.venv`,
+at lahat ng nasa `DEFAULT_IGNORE`):
+
+```bash
+sangaylikha -i "*"
+```
+
+Ang `"*"` ay tumutugma sa lahat ng basenames. Dahil `-i` > `-w` priority, hindi ito maaapektuhan ng `-w` patterns.
+
+Halimbawa: kung gusto mong **"lahat except `.log` files"**, gamitin ang specific `-i` pattern:
+
+``` bash 
+sangaylikha -i "src/*" -w "*.log"
 ```
 
 ## Quote ang patterns na may espasyo

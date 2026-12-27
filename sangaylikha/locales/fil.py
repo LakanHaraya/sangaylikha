@@ -42,4 +42,7 @@ STRINGS = {
     "help.usage_label": "Paggamit",
     "syntax.options": "MGA OPSIYON",
     "syntax.topic": "PAKSA",
+    # v0.6.3: Option help enrich
+    "help.option.examples_header": "Halimbawa",
+    "help.option.related_header": "Kaugnay",
 }

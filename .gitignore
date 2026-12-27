@@ -1,6 +1,7 @@
 # Python
 __pycache__/
 *.py[cod]
+*.egg
 *.egg-info/
 dist/
 build/
@@ -8,8 +9,10 @@ build/
 venv/
 
 # IDE
-.vscode/*.local
 .idea/
+.vscode/*
+!.vscode/launch.json
+!.vscode/settings.json
 
 # OS
 .DS_Store

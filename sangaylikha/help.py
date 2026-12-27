@@ -2,12 +2,16 @@
 sangaylikha/help.py
 Help display functions.
 
-Minimal GNU/POSIX-style output (v0.6.1):
+Minimal GNU/POSIX-style output (v0.6.1+):
 - Walang decorative banners (====)
 - Paggamit: line sa itaas (GNU convention)
 - 2-space indent
 - ALL CAPS section headers
 - Aligned colons sa context help
+
+v0.6.3: Option help enrich:
+- Examples section per option
+- Related flags section (conditional — kung may natural pairing)
 """
 
 from __future__ import annotations
@@ -148,6 +152,66 @@ _OPTION_HELP: dict[str, tuple[str, str]] = {
     "no-gitignore": ("--huwag-gitignore", "opt.no_gitignore"),
 }
 
+# v0.6.3: Examples per option (keyed by help_key — pareho para sa Filipino/English alias)
+_OPTION_EXAMPLES: dict[str, list[str]] = {
+    "opt.path": [
+        "sangaylikha -l src/",
+        'sangaylikha -l "C:\\Users\\dima\\Documents\\My Folder"',
+    ],
+    "opt.output": [
+        "sangaylikha -r docs/TREE.md",
+        'sangaylikha -r out/PROYEKTO.md -p "Aking Proyekto"',
+    ],
+    "opt.ignore": [
+        "sangaylikha -w build dist",
+        'sangaylikha -w "src/lib" "*.log"',
+    ],
+    "opt.include": [
+        "sangaylikha -i .vscode",
+        "sangaylikha -i .pio .vscode",
+        'sangaylikha -i "*"',
+    ],
+    "opt.title": [
+        'sangaylikha -p "Estruktura ng Proyekto"',
+    ],
+    "opt.no_gitignore": [
+        "sangaylikha --huwag-gitignore",
+    ],
+    "opt.include_output": [
+        "sangaylikha --pati-resulta -r docs/TREE.md",
+    ],
+    "opt.lang": [
+        "sangaylikha -k en --tulong",
+        "LNDH_LANG=en sangaylikha --tulong",
+    ],
+    "opt.verbose": [
+        "sangaylikha --masalita -l src/",
+    ],
+    "opt.version": [
+        "sangaylikha -v",
+    ],
+    "opt.help": [
+        "sangaylikha --tulong",
+        "sangaylikha --tulong landas",
+    ],
+}
+
+# v0.6.3: Related flags per option (keyed by help_key)
+# Ang description ay nasa opt.* na — dito'y flag display lang.
+_OPTION_RELATED: dict[str, list[str]] = {
+    "opt.path": ["-r, --resulta", "-p, --pamagat"],
+    "opt.output": ["-l, --landas", "-p, --pamagat"],
+    "opt.ignore": ["-i, --isama", "--huwag-gitignore"],
+    "opt.include": ["-w, --balewala"],
+    "opt.title": ["-l, --landas", "-r, --resulta"],
+    "opt.no_gitignore": ["-w, --balewala"],
+    "opt.include_output": ["-r, --resulta"],
+    "opt.lang": [],
+    "opt.verbose": [],
+    "opt.version": [],
+    "opt.help": [],
+}
+
 
 def print_option_help(name: str) -> None:
     key = name.lower().lstrip("-")
@@ -165,4 +229,21 @@ def print_option_help(name: str) -> None:
         print(f"{indent}sangaylikha {u}")
     print()
     print(f"  {_(help_key)}")
+
+    # v0.6.3: Examples
+    examples = _OPTION_EXAMPLES.get(help_key, [])
+    if examples:
+        print()
+        print(f"  {_('help.option.examples_header')}:")
+        for ex in examples:
+            print(f"    {ex}")
+
+    # v0.6.3: Related
+    related = _OPTION_RELATED.get(help_key, [])
+    if related:
+        print()
+        print(f"  {_('help.option.related_header')}:")
+        for flag in related:
+            print(f"    {flag}")
+
     print()
