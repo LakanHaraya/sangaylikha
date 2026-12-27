@@ -42,7 +42,7 @@ Lahat ng flag na tumatanggap ng value o umaakto bilang switch:
 | `-l` | `--landas` | `--path` | Target na direktoryo. Default: `.` |
 | `-r` | `--resulta` | `--output` | Output markdown file. Default: `DIREKTORYO.md` |
 | `-w` | `--balewala` | `--ignore` | Karagdagang pangalan o pattern na hindi isasama |
-| `-i` | `--isama` | `--include` | Force-include patterns (override lahat ng ignore) |
+| `-i` | `--isama` | `--include` | Force-include patterns; `"*"` = lahat |
 | `-p` | `--pamagat` | `--title` | Pamagat sa Markdown |
 | `-t`, `-h` | `--tulong` | `--help` | Ipakita ang help |
 | `-v` | `--bersiyon` | `--version` | Ipakita ang bersiyon |
@@ -100,6 +100,13 @@ sangaylikha -w build dist "*.log" "*.tmp"
 ```bash
 sangaylikha -i .vscode
 ```
+
+### Isama lahat gamit ang `"*"`
+
+```bash
+sangaylikha -i "*"
+```
+Ito ay nag-i-include ng lahat ng files, kasama ang karaniwang tinatago ng `DEFAULT_IGNORE` (`.git`, `.venv`, atbp).
 
 ### English mode
 
