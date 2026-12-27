@@ -1,7 +1,7 @@
 # CI workflow para sa sangaylikha
 #
 # Ang mga komento sa ibaba ay nagpapaliwanag ng kung BAKIT, hindi kung ANO.
-# Kapag binago mo ang matrix, i-update din ang mga komento.
+# Kapag binago ang matrix, i-update din ang mga komento.
 # — Lakan, Disyembre 2026
 
 name: CI
@@ -11,6 +11,7 @@ on:
     branches: [Pangunahin, pauswagan]
   pull_request:
     branches: [Pangunahin]
+  workflow_dispatch:                # manual trigger para sa debugging
 
 jobs:
   test:
@@ -77,18 +78,18 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Setup Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
+          cache: 'pip'
 
       - name: Install package at dev tools
         run: |
           python -m pip install --upgrade pip
-          pip install -e .
-          pip install pytest ruff
+          pip install -e ".[dev]"
 
       - name: Lint (ruff check)
         run: ruff check .
