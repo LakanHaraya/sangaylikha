@@ -1,0 +1,42 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Run sangaylikha (tulong)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "sangaylikha",
+            "args": [
+                "--tulong"
+            ],
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            "name": "Run sangaylikha (current folder)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "sangaylikha",
+            "args": [
+                "-r",
+                "DIREKTORYO.md"
+            ],
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            "name": "Run sangaylikha (isama lahat)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "sangaylikha",
+            "args": [
+                "-i",
+                "*",
+                "-r",
+                "DIREKTORYO.md"
+            ],
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}"
+        }
+    ]
+}
