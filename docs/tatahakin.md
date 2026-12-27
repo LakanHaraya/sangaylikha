@@ -7,7 +7,6 @@ nababago — walang garantiya na lahat ng nakalista ay matutupad.
 
 Mga ideyang malinaw nang naisip para sa mga susunod na bersiyon:
 
-- Nested `.gitignore` support (subdirectory level).
 - Mas malawak na wildcard at negation pattern support (`**/node_modules`, `!important.log`).
 - `--lalim <N>` option (max depth).
 - JSON at plain-text output formats.

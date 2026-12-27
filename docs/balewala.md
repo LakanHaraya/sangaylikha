@@ -11,11 +11,15 @@ sa pinakamababa):
 
 1. **`-i/--isama`** — force-include (nananaig sa lahat)
 2. **`-w/--balewala`** — custom exclude patterns
-3. **`.gitignore`** — root file lang
+3. **`.gitignore`** — root at nested (per-directory scoped)
 4. **Built-in defaults** — pinakamababa
 
 Ang `-i` ay palaging nananaig — kung tumugma ang pattern, isasama ang
 entry kahit nasa `DEFAULT_IGNORE`, `.gitignore`, o `-w` pa.
+
+Ang `-w`, `.gitignore` (root + nested), at `DEFAULT_IGNORE` ay **additive**
+— kung tumugma sa alinman, ignored ang entry. Walang override sa
+pagitan nila (negation support ay nasa Limitasyon).
 
 ## Built-in defaults — Mga awtomatikong babalewalain
 
@@ -33,8 +37,8 @@ __pycache__         env                     .pio
 
 **Tandaan:** Ang `--huwag-gitignore` ay hindi nag-aalis sa built-in
 defaults o sa custom patterns. Pinipigilan lamang nito ang pag-load ng
-`.gitignore`. Kung gusto mong isama ang isang pattern na nasa defaults
-(hal. `.vscode`), gamitin ang `-i .vscode`.
+`.gitignore` (root + nested). Kung gusto mong isama ang isang pattern
+na nasa defaults (hal. `.vscode`), gamitin ang `-i .vscode`.
 
 ## Custom patterns (`-w`) — Paano magdagdag ng sariling rules
 
@@ -63,6 +67,93 @@ Ito ay **Git-like semantics**:
 - **Leading slash** (`/file.txt`) → root-only (hindi kasama ang subdirectory)
 - **Single-level `*`** → hindi tumutugma sa `/` (hindi kasama ang subdirectory)
 - **Backslash** (`\`) → normalized sa `/` (Windows-friendly)
+
+## Nested `.gitignore` — Iba't ibang `.gitignore` sa subdirectories
+
+Binabasa ng sangaylikha ang **lahat ng `.gitignore`** sa tree — hindi
+lang ang root `.gitignore`. Ang bawat isa ay **sumasaklaw (scoped)** sa kaniyang
+directory.
+
+### Paano gumagana ang pagsasaklaw (scoping)
+
+Ang pattern sa `lib/.gitignore` ay tumutugma lang sa loob ng `lib/`:
+
+```text
+scan_root/
+├── .gitignore              # root patterns
+├── lib/
+│   ├── .gitignore          # may "private"
+│   ├── private/            # IGNORED (scope: lib)
+│   └── public/
+└── other/
+    └── private/            # HINDI ignored (outside lib/ scope)
+```
+
+Ang `private` sa `lib/.gitignore` ay:
+
+- Tumutugma sa `lib/private/`
+- Hindi tumutugma sa `other/private/`
+- Hindi tumutugma sa root `private/`
+
+### Halimbawa
+
+```text
+project/
+├── .gitignore              # "*.log"
+├── app.log                 # IGNORED (root pattern)
+├── lib/
+│   ├── .gitignore          # "private/"
+│   ├── private/
+│   │   └── secret.txt      # IGNORED (lib scope)
+│   ├── debug.log           # IGNORED (root "*.log" applies everywhere)
+│   └── public/
+│       └── info.txt        # VISIBLE
+└── other/
+    └── private/
+        └── visible.txt     # VISIBLE (hindi "private" sa root .gitignore)
+```
+
+### Path-based patterns sa nested `.gitignore`
+
+Ang path-based pattern ay relative sa `.gitignore` location:
+
+```text
+lib/.gitignore:
+  src/secret.txt
+
+lib/src/secret.txt   → IGNORED (relative sa lib/)
+```
+
+Ito ay Git-like semantics — tugma sa actual na Git behavior.
+
+### Interaction sa ibang sources
+
+| Source | Nested `.gitignore` |
+|---|---|
+| `-i/--isama` | Nananaig — force-include kahit na may nested `.gitignore` |
+| `-w/--balewala` | Additive — parehong gumagana |
+| Root `.gitignore` | Additive — parehong gumagana |
+| `DEFAULT_IGNORE` | Additive — parehong gumagana |
+| `--huwag-gitignore` | Disables lahat (root + nested) |
+
+### Edge case: `.venv/.gitignore`
+
+Ang Python virtual environment ay madalas may sariling `.gitignore` na may
+`*` pattern (ignore lahat ng laman). Kung `-i .venv` (force-include ang
+directory), ang `.venv/.gitignore` ay mag-i-ignore pa rin sa contents.
+
+Ito ay **tamang Git semantics** — ang `.venv/.gitignore` ay nagsasabing
+"ignore everything in this directory".
+
+Kung gusto mong ipakita ang `.venv/` contents:
+
+```bash
+# Force-include ang lahat ng .venv contents
+sangaylikha -i .venv -i ".venv/*"
+
+# o i-disable lahat ng .gitignore
+sangaylikha -i .venv --huwag-gitignore
+```
 
 ## Force-include (`-i`) — Paano isama ang nasa ignore
 
@@ -102,7 +193,7 @@ Ang `"*"` ay tumutugma sa lahat ng basenames. Dahil `-i` > `-w` priority, hindi 
 
 Halimbawa: kung gusto mong **"lahat except `.log` files"**, gamitin ang specific `-i` pattern:
 
-``` bash 
+```bash
 sangaylikha -i "src/*" -w "*.log"
 ```
 
@@ -123,7 +214,6 @@ tumugma sa mga pangalan, sa halip na ang shell ang mag-expand.
 Ang kasalukuyang ignore system ay simpleng pattern reader — hindi
 ganap na implementasyon ng Git ignore specification:
 
-- **Nested `.gitignore`** — hindi pa binabasa ang `.gitignore` sa subdirectories
 - **`**/` wildcards** — hindi pa sinusuportahan (single-level lang)
 - **Negation patterns** (`!important.log`) — hindi pa sinusuportahan
 - **`--isama` per-entry** — hindi path traversal (kung ignored ang parent, hindi narating ang child)
