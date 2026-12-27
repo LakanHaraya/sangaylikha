@@ -18,7 +18,7 @@ from sangaylikha.help import (
     print_quick_help,
     print_version,
 )
-from sangaylikha.ignore import DEFAULT_IGNORE, load_gitignore
+from sangaylikha.ignore import DEFAULT_IGNORE, load_gitignore_scopes
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -170,8 +170,9 @@ def main(argv: list[str] | None = None) -> int:
 
     # Build ignore set
     patterns = set(DEFAULT_IGNORE)
+    gitignore_scopes = None
     if not args.no_gitignore:
-        patterns |= load_gitignore(args.path)
+        gitignore_scopes = load_gitignore_scopes(args.path)
     patterns |= set(args.ignore)
 
     # Build include patterns (v0.6.0) — force-include overrides
@@ -194,6 +195,7 @@ def main(argv: list[str] | None = None) -> int:
         patterns,
         include_name=include_name,
         include_patterns=include_patterns,
+        gitignore_scopes=gitignore_scopes,
     )
     title = args.title or i18n._("default.title")
     save_markdown(tree, args.output, title)

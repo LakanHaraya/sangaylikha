@@ -15,6 +15,7 @@ def generate_tree(
     ignore_patterns: set[str],
     include_name: str | None = None,
     include_patterns: set[str] | None = None,
+    gitignore_scopes: list[tuple[str, set[str]]] | None = None,
 ) -> list[str]:
     """Bumuo ng tree lines para sa `start_path`.
 
@@ -36,6 +37,13 @@ def generate_tree(
     pattern matching (v0.6.0). Ito ay relative sa `start_path` — ang
     root entry ay may `rel_path = entry`, ang nested ay
     `rel_path = "parent/child"`.
+
+    Nested .gitignore (v0.7.0): ang `gitignore_scopes` ay naglalaman ng
+    list of (scope, patterns) tuples mula sa `load_gitignore_scopes()`.
+    Ang bawat scope ay tumutugma lang sa loob ng kanyang directory.
+    Ito ay tsinetsek pagkatapos ng `ignore_patterns` (priority 3 sa
+    4-level priority: -i > -w > nested .gitignore > root .gitignore
+    + DEFAULT_IGNORE).
     """
     lines: list[str] = []
     include_patterns = include_patterns or set()
@@ -57,7 +65,7 @@ def generate_tree(
                 filtered.append(e)
             elif include_patterns and should_include(e, include_patterns, rel_path):
                 filtered.append(e)
-            elif not should_ignore(e, ignore_patterns, rel_path):
+            elif not should_ignore(e, ignore_patterns, rel_path, gitignore_scopes):
                 filtered.append(e)
 
         for i, entry in enumerate(filtered):

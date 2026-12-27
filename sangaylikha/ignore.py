@@ -13,7 +13,7 @@ import os
 #
 # Layunin: karaniwang development artifacts na hindi kailangang
 # ipakita sa tree documentation. Pinagsasama sa:
-#   - root .gitignore (kung may)
+#   - .gitignore files (root + nested, kung mayroon)
 #   - -w/--balewala custom patterns
 #
 # --huwag-gitignore ay HINDI nag-aalis nito. Ang flag na iyon
@@ -58,26 +58,18 @@ DEFAULT_IGNORE: set[str] = {
 }
 
 
-def load_gitignore(root: str) -> set[str]:
-    """Load simple patterns from root .gitignore (comments ignored).
+def _parse_gitignore(gitignore_path: str) -> set[str]:
+    """Parse a single .gitignore file. Returns set of patterns.
 
-    Limitasyon (v0.6.0): root-only. Hindi binabasa ang nested
-    `.gitignore` sa subdirectories. Ito ay documented limitation;
-    ipinagpaliban sa v0.7.0 kung may tunay na pangangailangan.
+    Comments (#) at blank lines ay ignored. Trailing slash ay tinatanggal
+    (directory marker, hindi kailangan sa pattern matching).
 
-    BAKIT root-only? — Ang LundayHangin dogfooding (2026-12-25)
-    ay walang nested `.gitignore` sa code directories (lib/, src/,
-    test/). Ang nakita sa `.venv/` ay irrelevant. Alinsunod sa
-    LNDH philosophy: hindi mag-iimplement hangga't walang tunay
-    na pangangailangan.
+    utf-8-sig — handles BOM automatically (some editors add BOM sa
+    UTF-8 files, lalo na sa Windows).
     """
-    path = os.path.join(root, ".gitignore")
-    if not os.path.exists(path):
-        return set()
-
     patterns: set[str] = set()
     try:
-        with open(path, encoding="utf-8") as f:
+        with open(gitignore_path, encoding="utf-8-sig") as f:
             for line in f:
                 line = line.strip()
                 if not line or line.startswith("#"):
@@ -85,8 +77,64 @@ def load_gitignore(root: str) -> set[str]:
                 patterns.add(line.rstrip("/"))
     except OSError:
         return set()
-
     return patterns
+
+
+# ============================================================
+# load_gitignore_scopes — Recursive .gitignore loading (v0.7.0)
+#
+# BAKIT bago ang function (dating load_gitignore)?
+#   Ang v0.6.0 ay root-only — isang .gitignore lang ang binabasa.
+#   Sa v0.7.0, sinusuportahan na ang nested .gitignore (subdirectory
+#   level) — bawat .gitignore ay scoped sa kanyang directory.
+#
+# RETURN FORMAT: list of (scope, patterns) tuples
+#   - Root .gitignore: ("", {"build", "*.log"})
+#   - lib/.gitignore: ("lib", {"private"})
+#   - lib/ktr/.gitignore: ("lib/ktr", {"cache"})
+#
+# SCOPING RULE:
+#   Ang "private" sa lib/.gitignore ay tumutugma lang sa lib/private/.
+#   Hindi ito tumutugma sa other/private/ (outside scope) o private/
+#   (root level — outside scope).
+#
+# PERFORMANCE:
+#   os.walk traverses lahat ng subdirectories. Para sa project na may
+#   .venv/ (~100 subdirs), ~100 extra filesystem stat calls (~10-50ms).
+#   Acceptable — ang tree walk ay pareho rin ang traversal cost.
+#
+# BAKIT onerror callback?
+#   Graceful handling ng permission errors — hindi mag-crash ang tool
+#   kung may inaccessible directory (hal. restricted permissions).
+# ============================================================
+def load_gitignore_scopes(root: str) -> list[tuple[str, set[str]]]:
+    """Recursively load all .gitignore files, with scoped patterns.
+
+    Returns list of (relative_dir, patterns) tuples. Empty list kung
+    walang .gitignore files na nahanap.
+
+    Ang bawat scope ay relative sa `root` — "" para sa root, "lib" para
+    sa lib/, "lib/ktr" para sa lib/ktr/.
+
+    Ang patterns sa bawat scope ay tumutugma LANG sa loob ng scope
+    directory. Ito ay Git-like semantics.
+    """
+    scopes: list[tuple[str, set[str]]] = []
+
+    def on_error(_err: OSError) -> None:
+        # Skip inaccessible directories gracefully
+        pass
+
+    for dirpath, _dirnames, filenames in os.walk(root, onerror=on_error):
+        if ".gitignore" not in filenames:
+            continue
+        rel_dir = os.path.relpath(dirpath, root)
+        scope = "" if rel_dir == "." else rel_dir.replace("\\", "/")
+        patterns = _parse_gitignore(os.path.join(dirpath, ".gitignore"))
+        if patterns:
+            scopes.append((scope, patterns))
+
+    return scopes
 
 
 # ============================================================
@@ -109,7 +157,7 @@ def load_gitignore(root: str) -> set[str]:
 #
 # Hindi ito sumusuporta ng `**` (any depth). Ang `fnmatch` ay
 # walang `**` support. Ang custom implementation ay ~150 linya.
-# Ipinagpaliban sa v0.7.0 kung may tunay na pangangailangan.
+# Ipinagpaliban sa v0.8.0 kung may tunay na pangangailangan.
 # ============================================================
 def _match_path(rel_path: str, pattern: str) -> bool:
     """Single-segment path match (Git-like: * does not cross /)."""
@@ -124,7 +172,7 @@ def _match_path(rel_path: str, pattern: str) -> bool:
 # _matches_any — Unified pattern matcher
 #
 # Ito ang core ng pattern matching — ginagamit ng should_ignore()
-# at (sa commit 2, v0.6.0-uswag) should_include(). Ang semantics ay Git-like:
+# at should_include(). Ang semantics ay Git-like:
 #
 #   - No slash: basename match (anywhere in tree)
 #       Halimbawa: "*.log", "file.txt", "build"
@@ -160,8 +208,17 @@ def _matches_any(name: str, rel_path: str, patterns: set[str]) -> bool:
     return False
 
 
-def should_ignore(name: str, patterns: set[str], rel_path: str = "") -> bool:
+def should_ignore(
+    name: str,
+    patterns: set[str],
+    rel_path: str = "",
+    gitignore_scopes: list[tuple[str, set[str]]] | None = None,
+) -> bool:
     """True kung tumutugma ang name o rel_path sa alinmang ignore pattern.
+
+    Priority (v0.7.0):
+    1. `patterns` — DEFAULT_IGNORE + -w (root-relative or basename)
+    2. `gitignore_scopes` — nested .gitignore, per-directory scoped
 
     Git-like semantics (v0.6.0):
     - No slash: basename match
@@ -169,18 +226,40 @@ def should_ignore(name: str, patterns: set[str], rel_path: str = "") -> bool:
     - Leading slash: root-only match
     - Backslash normalized to forward slash
 
-    Backward compat: kung walang rel_path, ang basename match pa rin
-    ay gumagana — old code (pre-v0.6.0) na tumatawag ng
-    should_ignore(name, patterns) ay tuloy-tuloy.
+    Nested .gitignore (v0.7.0):
+    - Ang bawat scope ay chine-check kung ang `rel_path` ay nasa
+      loob ng scope. Kung oo, ang `rel_path` ay trimmed (relative
+      sa scope) at ang patterns ay tumutugma laban sa scoped path.
+    - Ito ay tumutugma sa Git semantics — ang "private" sa
+      lib/.gitignore ay lib/private/ lang, hindi other/private/.
+
+    Backward compat: kung walang `gitignore_scopes`, ang behavior
+    ay unchanged (basename + path match via `patterns` lang).
     """
-    return _matches_any(name, rel_path, patterns)
+    if _matches_any(name, rel_path, patterns):
+        return True
+
+    if gitignore_scopes:
+        for scope, scope_patterns in gitignore_scopes:
+            if scope == "":
+                # Root .gitignore — walang scoping, root-relative
+                if _matches_any(name, rel_path, scope_patterns):
+                    return True
+            elif rel_path.startswith(scope + "/"):
+                # Nested .gitignore — scoped sa directory
+                scoped_path = rel_path[len(scope) + 1 :]
+                if _matches_any(name, scoped_path, scope_patterns):
+                    return True
+
+    return False
 
 
 def should_include(name: str, patterns: set[str], rel_path: str = "") -> bool:
     """True kung tumutugma ang name o rel_path sa alinmang include pattern.
 
     Ginagamit para sa `-i/--isama` (force-include) — overrides
-    lahat ng ignore patterns (DEFAULT_IGNORE, .gitignore, -w).
+    lahat ng ignore patterns (DEFAULT_IGNORE, .gitignore, -w, at
+    nested .gitignore mula v0.7.0).
 
     Semantics: pareho ng should_ignore() — Git-like pattern matching.
 
@@ -189,6 +268,6 @@ def should_include(name: str, patterns: set[str], rel_path: str = "") -> bool:
     kaya hindi ito ma-force-include ng `-i`. Workaround:
     i-include din ang parent (hal. `-i .vscode -i .vscode/settings.json`).
     Ito ay documented limitation; wala pang negation (`!pattern`)
-    support (deferred sa v0.7.0).
+    support (deferred sa v0.8.0).
     """
     return _matches_any(name, rel_path, patterns)
