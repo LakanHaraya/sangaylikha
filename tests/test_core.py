@@ -62,12 +62,15 @@ def test_save_markdown_creates_file(tmp_path):
     assert "file.txt" in content
 
 
-def test_load_gitignore_skips_comments_and_blank(tmp_path):
-    from sangaylikha.ignore import load_gitignore
+def test_load_gitignore_scopes_skips_comments_and_blank(tmp_path):
+    from sangaylikha.ignore import load_gitignore_scopes
 
     gi = tmp_path / ".gitignore"
     gi.write_text("# comment\n\nnode_modules\n*.log\n", encoding="utf-8")
-    patterns = load_gitignore(str(tmp_path))
+    scopes = load_gitignore_scopes(str(tmp_path))
+    assert len(scopes) == 1
+    scope, patterns = scopes[0]
+    assert scope == ""
     assert "node_modules" in patterns
     assert "*.log" in patterns
     assert "# comment" not in patterns
@@ -221,3 +224,162 @@ def test_force_include_basename(tmp_path):
     assert "a.md" in text
     assert "b.md" in text
     assert "c.txt" in text
+
+
+# ---------- v0.7.0: nested .gitignore ----------
+
+
+def test_load_gitignore_scopes_root_only(tmp_path):
+    """Root .gitignore only — isang scope lang."""
+    from sangaylikha.ignore import load_gitignore_scopes
+
+    (tmp_path / ".gitignore").write_text("build\n")
+    scopes = load_gitignore_scopes(str(tmp_path))
+    assert len(scopes) == 1
+    assert scopes[0][0] == ""
+
+
+def test_load_gitignore_scopes_nested(tmp_path):
+    """Root + nested — dalawang scopes."""
+    from sangaylikha.ignore import load_gitignore_scopes
+
+    (tmp_path / ".gitignore").write_text("build\n")
+    (tmp_path / "lib").mkdir()
+    (tmp_path / "lib" / ".gitignore").write_text("private\n")
+
+    scopes = load_gitignore_scopes(str(tmp_path))
+    scope_dict = dict(scopes)
+    assert "build" in scope_dict[""]
+    assert "private" in scope_dict["lib"]
+
+
+def test_load_gitignore_scopes_multiple_levels(tmp_path):
+    """Three levels — root + lib + lib/ktr."""
+    from sangaylikha.ignore import load_gitignore_scopes
+
+    (tmp_path / ".gitignore").write_text("build\n")
+    (tmp_path / "lib").mkdir()
+    (tmp_path / "lib" / ".gitignore").write_text("private\n")
+    (tmp_path / "lib" / "ktr").mkdir()
+    (tmp_path / "lib" / "ktr" / ".gitignore").write_text("cache\n")
+
+    scopes = load_gitignore_scopes(str(tmp_path))
+    scope_dict = dict(scopes)
+    assert scope_dict[""] == {"build"}
+    assert scope_dict["lib"] == {"private"}
+    assert scope_dict["lib/ktr"] == {"cache"}
+
+
+def test_load_gitignore_scopes_empty(tmp_path):
+    """Walang .gitignore files — empty list."""
+    from sangaylikha.ignore import load_gitignore_scopes
+
+    scopes = load_gitignore_scopes(str(tmp_path))
+    assert scopes == []
+
+
+def test_nested_gitignore_basic(tmp_path):
+    """lib/.gitignore na may 'private' — lib/private/ ignored."""
+    from sangaylikha.ignore import load_gitignore_scopes
+
+    (tmp_path / "lib").mkdir()
+    (tmp_path / "lib" / ".gitignore").write_text("private\n")
+    (tmp_path / "lib" / "private").mkdir()
+    (tmp_path / "lib" / "private" / "secret.txt").write_text("")
+    (tmp_path / "lib" / "public").mkdir()
+    (tmp_path / "lib" / "public" / "info.txt").write_text("")
+
+    scopes = load_gitignore_scopes(str(tmp_path))
+    tree = generate_tree(str(tmp_path), set(), gitignore_scopes=scopes)
+    text = "\n".join(tree)
+    assert "secret.txt" not in text
+    assert "info.txt" in text
+
+
+def test_nested_gitignore_scoped_only(tmp_path):
+    """Pattern sa lib/.gitignore ay hindi tumutugma sa other/private."""
+    from sangaylikha.ignore import load_gitignore_scopes
+
+    (tmp_path / "lib").mkdir()
+    (tmp_path / "lib" / ".gitignore").write_text("private\n")
+    (tmp_path / "lib" / "private").mkdir()
+    (tmp_path / "lib" / "private" / "lib_secret.txt").write_text("")
+    (tmp_path / "other").mkdir()
+    (tmp_path / "other" / "private").mkdir()
+    (tmp_path / "other" / "private" / "other_visible.txt").write_text("")
+
+    scopes = load_gitignore_scopes(str(tmp_path))
+    tree = generate_tree(str(tmp_path), set(), gitignore_scopes=scopes)
+    text = "\n".join(tree)
+    assert "lib_secret.txt" not in text
+    assert "other_visible.txt" in text
+
+
+def test_nested_gitignore_multiple_levels(tmp_path):
+    """Multiple levels — lib + lib/ktr both apply."""
+    from sangaylikha.ignore import load_gitignore_scopes
+
+    (tmp_path / "lib" / "ktr").mkdir(parents=True)
+    (tmp_path / "lib" / ".gitignore").write_text("private\n")
+    (tmp_path / "lib" / "ktr" / ".gitignore").write_text("cache\n")
+    (tmp_path / "lib" / "private").mkdir()
+    (tmp_path / "lib" / "private" / "a.txt").write_text("")
+    (tmp_path / "lib" / "ktr" / "cache").mkdir()
+    (tmp_path / "lib" / "ktr" / "cache" / "b.txt").write_text("")
+    (tmp_path / "lib" / "ktr" / "visible.txt").write_text("")
+
+    scopes = load_gitignore_scopes(str(tmp_path))
+    tree = generate_tree(str(tmp_path), set(), gitignore_scopes=scopes)
+    text = "\n".join(tree)
+    assert "a.txt" not in text
+    assert "b.txt" not in text
+    assert "visible.txt" in text
+
+
+def test_nested_gitignore_path_pattern(tmp_path):
+    """Path-based pattern sa nested .gitignore — relative sa scope."""
+    from sangaylikha.ignore import load_gitignore_scopes
+
+    (tmp_path / "lib" / "src").mkdir(parents=True)
+    (tmp_path / "lib" / ".gitignore").write_text("src/secret.txt\n")
+    (tmp_path / "lib" / "src" / "secret.txt").write_text("")
+    (tmp_path / "lib" / "src" / "public.txt").write_text("")
+
+    scopes = load_gitignore_scopes(str(tmp_path))
+    tree = generate_tree(str(tmp_path), set(), gitignore_scopes=scopes)
+    text = "\n".join(tree)
+    assert "secret.txt" not in text
+    assert "public.txt" in text
+
+
+def test_nested_gitignore_force_include_overrides(tmp_path):
+    """-i/--isama force-include overrides nested .gitignore."""
+    from sangaylikha.ignore import load_gitignore_scopes
+
+    (tmp_path / "lib").mkdir()
+    (tmp_path / "lib" / ".gitignore").write_text("private\n")
+    (tmp_path / "lib" / "private").mkdir()
+    (tmp_path / "lib" / "private" / "secret.txt").write_text("")
+
+    scopes = load_gitignore_scopes(str(tmp_path))
+    tree = generate_tree(
+        str(tmp_path),
+        set(),
+        include_patterns={"private"},
+        gitignore_scopes=scopes,
+    )
+    text = "\n".join(tree)
+    assert "secret.txt" in text
+
+
+def test_nested_gitignore_huwag_gitignore(tmp_path):
+    """--huwag-gitignore disables nested .gitignore (no scopes)."""
+    (tmp_path / "lib").mkdir()
+    (tmp_path / "lib" / ".gitignore").write_text("private\n")
+    (tmp_path / "lib" / "private").mkdir()
+    (tmp_path / "lib" / "private" / "secret.txt").write_text("")
+
+    # Simulate --huwag-gitignore: walang scopes
+    tree = generate_tree(str(tmp_path), set(), gitignore_scopes=None)
+    text = "\n".join(tree)
+    assert "secret.txt" in text

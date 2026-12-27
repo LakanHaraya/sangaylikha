@@ -10,7 +10,6 @@ at ang proyektong ito ay sumusunod sa [Semantic Versioning](https://semver.org/)
 ## [Hindi pa nailalabas]
 
 ### Pinaplano
-- Nested `.gitignore` support (subdirectory level)
 - Wildcard patterns sa `.gitignore` (`**/node_modules`)
 - Negation patterns (`!important.log`)
 - `--lalim <N>` na flag
@@ -27,6 +26,79 @@ at ang proyektong ito ay sumusunod sa [Semantic Versioning](https://semver.org/)
 - Lisensya: GPLv3 consideration
 
 --- 
+
+## [0.7.0] — 2026-12-27
+
+### ⚠️ Bumabasag na Pagbabago
+
+- **`load_gitignore()` removed** — internal function (walang external users).
+  Pinalitan ng `load_gitignore_scopes()` para sa recursive loading.
+  * Kung may external code na `from sangaylikha.ignore import load_gitignore`,
+    i-update sa `load_gitignore_scopes`
+  * Ang public API (`should_ignore()`) ay backward compatible — walang
+    breaking change para sa CLI users
+
+### Nadagdag
+
+- **Nested `.gitignore` support:**
+  * Recursive loading — binabasa ang lahat ng `.gitignore` sa tree
+  * Per-directory scoping — ang pattern sa `lib/.gitignore` ay
+    tumutugma lang sa `lib/` subtree (hindi `other/private/` o
+    root `private/`)
+  * Path-based patterns — relative sa `.gitignore` location
+  * Bagong function: `load_gitignore_scopes()` — recursive loading
+  * Bagong helper: `_parse_gitignore()` — parse single file (private)
+  * Updated `should_ignore()` — optional `gitignore_scopes` parameter
+  * Updated `generate_tree()` — optional `gitignore_scopes` parameter
+  * `--huwag-gitignore` disables lahat (root + nested)
+- **Bagong tests (~10):**
+  * `test_load_gitignore_scopes_skips_comments_and_blank` (renamed)
+  * `test_load_gitignore_scopes_root_only`
+  * `test_load_gitignore_scopes_nested`
+  * `test_load_gitignore_scopes_multiple_levels`
+  * `test_load_gitignore_scopes_empty`
+  * `test_nested_gitignore_basic`
+  * `test_nested_gitignore_scoped_only`
+  * `test_nested_gitignore_multiple_levels`
+  * `test_nested_gitignore_path_pattern`
+  * `test_nested_gitignore_force_include_overrides`
+  * `test_nested_gitignore_huwag_gitignore`
+- **Documentation:**
+  * `docs/balewala.md` — bagong major section: "Nested `.gitignore` —
+    `.gitignore` sa subdirectories"
+  * `docs/balewala.md` — priority updated (root + nested scoped)
+  * `docs/balewala.md` — Limitasyon updated (nested removed)
+  * `docs/tatahakin.md` — nested removed sa Pinaplano
+
+### Nabago
+
+- Priority (unchanged conceptually, documented):
+  1. `-i/--isama` (force-include)
+  2. `-w/--balewala` (custom exclude — root-relative)
+  3. `.gitignore` (root at nested — additive)
+  4. `DEFAULT_IGNORE`
+- `should_ignore()` — optional `gitignore_scopes` parameter
+  (backward compat: default `None`)
+- `generate_tree()` — optional `gitignore_scopes` parameter
+- `cli.py` — `load_gitignore` → `load_gitignore_scopes`
+
+### Edge Case (Documented)
+
+- **`.venv/.gitignore`** — ang Python venv ay madalas may `*` pattern
+  (ignore lahat). Kung `-i .venv` (force-include directory), ang
+  `.venv/.gitignore` ay mag-i-ignore pa rin sa contents.
+  * Ito ay **tamang Git semantics**
+  * Workaround: `-i .venv -i ".venv/*"` o `-i .venv --huwag-gitignore`
+
+### Migration mula v0.6.3
+
+- Walang breaking changes para sa CLI users
+- Internal: `load_gitignore()` → `load_gitignore_scopes()` (kung may
+  external code na gumagamit ng internal function)
+- Backward compat: lahat ng existing commands ay gumagana pa rin
+- Bagong available: nested `.gitignore` support
+
+---
 
 ## [0.6.3] — 2026-12-27
 
