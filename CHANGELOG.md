@@ -26,6 +26,50 @@ at ang proyektong ito ay sumusunod sa [Semantic Versioning](https://semver.org/)
 - PyPI publishing
 - Lisensya: GPLv3 consideration
 
+--- 
+
+## [0.6.3] — 2026-12-27
+
+### Nadagdag
+
+- **`"*"` documentation** — ang `-i "*"` ay documented na para sa "include lahat"
+  * `docs/balewala.md` — bagong subsection sa Force-include
+  * `docs/sintaksis.md` — bagong halimbawa
+- **Option help enrich:**
+  * `Halimbawa:` section per option (1–3 examples)
+  * `Kaugnay:` section per option (conditional — kung may related)
+  * Bagong helpers: `_OPTION_EXAMPLES`, `_OPTION_RELATED` dicts sa `help.py`
+  * Bagong strings: `help.option.examples_header`, `help.option.related_header`
+  * Bagong tests (3): `test_option_help_has_examples`, `test_option_help_has_related`, `test_option_help_no_related_when_empty`
+
+### Nabago
+
+- **`.vscode/launch.json`** — fixed outdated refs
+  * `dirstructgen` → `sangaylikha`
+  * `--help` → `--tulong`
+  * `-o` → `-r` (dating `-o` na tinanggal sa v0.5.0)
+  * Bagong third config: `Run sangaylikha (isama lahat)` para sa `-i "*"`
+- **`.vscode/settings.json`** — inalis ang Windows-specific `python.defaultInterpreterPath` (VSCode auto-detect cross-platform)
+- **`.gitignore`** — whitelist pattern para sa `.vscode/`, `*.egg`
+- **CI cleanup:**
+  * `actions/checkout@v5` → `@v7`
+  * `actions/setup-python@v6` → `@v7`
+  * `cache: 'pip'` — ~30–60s faster per job
+  * `workflow_dispatch` — manual trigger para sa debugging
+  * `pip install -e .` + `pip install pytest ruff` → `pip install -e ".[dev]"` (single source of truth)
+
+### Inayos
+
+- `.vscode/launch.json` — outdated `dirstructgen` references
+- `.gitignore` — `.vscode/*.local` → whitelist pattern (standard public repo practice)
+
+### Migration mula v0.6.2
+
+- Walang breaking changes
+- Backward compat: lahat ng existing commands ay gumagana pa rin
+- Bagong available: option help examples + related
+- CI updates: actions v7 (walang effect sa users)
+
 ---
 
 ## [0.6.2] — 2026-12-27
