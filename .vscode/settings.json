@@ -14,5 +14,10 @@
         "**/*.pyc": true,
         "**/.ruff_cache": true,
         "**/.pytest_cache": true
-    }
+    },
+    "discord.detailsDebugging": "Inaayos ang {git_repo_name}",
+    "discord.detailsEditing": "Nag-eedit ng {git_repo_name}",
+    "discord.detailsIdling": "Nag-iisip ...",
+    "discord.largeImageIdling": "Nag-iisip ...",
+    "discord.lowerDetailsIdling": "Nag-iisip ..."
 }
