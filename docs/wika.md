@@ -61,4 +61,4 @@ Sinusuportahan din ang mga alias:
 
 ---
 
-**Naliligaw?** Tingnan ang [Sintaksis](sintaksis.md) para sa `-k` flag, o [README](../README.md) para sa overview.
+**Naliligaw?** Tingnan ang [Paggamit](paggamit.md) para sa `-k` flag, o [README](../README.md) para sa overview.

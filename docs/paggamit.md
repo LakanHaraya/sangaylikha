@@ -1,9 +1,9 @@
-# Sintaksis — Paggamit ng CLI
+# Paggamit — CLI Reference
 
 Ito ang gabay sa CLI interface ng sangaylikha. Sakop nito ang pagtawag
 ng tool, mga available na opsiyon, exit codes, at mga karaniwang
 halimbawa. Kung bago ka sa tool, simulan sa
-[Mabilisang paggamit](../README.md#mabilisang-paggamit) muna.
+[Pagsisimula](pagsisimula.md) muna.
 
 ## Paggamit — Paano tumawag ng tool
 
@@ -58,7 +58,7 @@ sangaylikha --tulong landas
 sangaylikha -t resulta
 ```
 
-Para sa ignore patterns at priority, tingnan ang [Balewala](balewala.md).
+Para sa ignore patterns at priority, tingnan ang [Pagbubukod](pagbubukod.md).
 
 ## Exit codes — Ano ang ibig sabihin ng numero
 
@@ -122,4 +122,4 @@ sangaylikha --masalita -l src/ -r out.md
 
 ---
 
-**Naliligaw?** Tingnan ang [README](../README.md) para sa overview, o [Balewala](balewala.md) para sa ignore rules.
+**Naliligaw?** Tingnan ang [README](../README.md) para sa overview, o [Pagbubukod](pagbubukod.md) para sa ignore rules.

@@ -42,4 +42,4 @@ Mga ideyang tinanggihan dahil labag sa LNDH engineering philosophy
 kasalukuyang functionality. Para sa kasaysayan ng mga nagawa na,
 tingnan ang [CHANGELOG.md](../CHANGELOG.md).
 
-**Naliligaw?** Tingnan ang [README](../README.md) para sa overview, o baliktarin ang damit.
+**Naliligaw?** Tingnan ang [README](../README.md) para sa overview, o balikan ang [Pagsisimula](pagsisimula.md).

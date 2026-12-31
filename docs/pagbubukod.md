@@ -1,4 +1,4 @@
-# Mga Tuntunin sa Pagbalewala — Ignore Rules
+# Pagbubukod — Ignore Rules
 
 Ang gabay sa kung paano tinutukoy ng sangaylikha ang mga file at
 folder na babalewalain. Mahalaga ito kung may mga directory na
@@ -222,4 +222,4 @@ Tingnan ang [Tatahakin](tatahakin.md) para sa mga pinaplanong pagpapahusay.
 
 ---
 
-**Naliligaw?** Tingnan ang [Sintaksis](sintaksis.md) para sa flag details, o [README](../README.md) para sa overview.
+**Naliligaw?** Tingnan ang [Paggamit](paggamit.md) para sa flag details, o [README](../README.md) para sa overview.
