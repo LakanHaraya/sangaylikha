@@ -1,10 +1,10 @@
 """
-tests/test_core.py
-Smoke tests para sa sangaylikha.
+tests/test_ignore.py
+Tests para sa ignore rules, force-include, at nested .gitignore.
 """
 
-from sangaylikha.core import generate_tree, save_markdown
-from sangaylikha.ignore import DEFAULT_IGNORE, should_ignore
+from sangaylikha.core import generate_tree
+from sangaylikha.ignore import DEFAULT_IGNORE, parse_gitignore_file, should_ignore
 
 
 def test_should_ignore_exact():
@@ -22,93 +22,14 @@ def test_default_ignore_contains_pio():
     assert ".git" in DEFAULT_IGNORE
 
 
-def test_generate_tree_simple(tmp_path):
-    (tmp_path / "src").mkdir()
-    (tmp_path / "src" / "main.cpp").write_text("")
-    (tmp_path / "README.md").write_text("")
-
-    tree = generate_tree(str(tmp_path), DEFAULT_IGNORE)
-    text = "\n".join(tree)
-    assert "README.md" in text
-    assert "src/" in text or "src" in text
-    assert "main.cpp" in text
-
-
-def test_generate_tree_ignores_matches(tmp_path):
-    (tmp_path / "keep.txt").write_text("")
-    (tmp_path / "drop.pyc").write_text("")
-    (tmp_path / "node_modules").mkdir()
-
-    tree = generate_tree(str(tmp_path), DEFAULT_IGNORE)
-    text = "\n".join(tree)
-    assert "keep.txt" in text
-    assert "drop.pyc" not in text
-    assert "node_modules" not in text
-
-
-def test_include_name_forces_visibility(tmp_path):
-    (tmp_path / "TREE.md").write_text("")
-    patterns = DEFAULT_IGNORE | {"*.md"}
-    tree = generate_tree(str(tmp_path), patterns, include_name="TREE.md")
-    assert "TREE.md" in "\n".join(tree)
-
-
-def test_save_markdown_creates_file(tmp_path):
-    out = tmp_path / "out" / "TREE.md"
-    save_markdown(["root/", "└── file.txt"], str(out), "Test")
-    content = out.read_text(encoding="utf-8")
-    assert "# Test" in content
-    assert "```text" in content
-    assert "file.txt" in content
-
-
 def test_parse_gitignore_file_skips_comments_and_blank(tmp_path):
     """parse_gitignore_file — comments at blank lines ay ignored."""
-    from sangaylikha.ignore import parse_gitignore_file
-
     gi = tmp_path / ".gitignore"
     gi.write_text("# comment\n\nnode_modules\n*.log\n", encoding="utf-8")
     patterns = parse_gitignore_file(str(gi))
     assert "node_modules" in patterns
     assert "*.log" in patterns
     assert "# comment" not in patterns
-
-
-def test_i18n_switch_language():
-    from sangaylikha import i18n, locales  # noqa: F401
-
-    i18n.set_language("en")
-    assert "Created" in i18n._("success.created", path="x")
-    i18n.set_language("fil")
-    assert "Nalikha" in i18n._("success.created", path="x")
-
-
-def test_detect_language_default_is_fil(monkeypatch):
-    """Walang LNDH_LANG → Filipino (Filipino-first default)."""
-    from sangaylikha import i18n, locales  # noqa: F401
-
-    monkeypatch.delenv("LNDH_LANG", raising=False)
-    assert i18n.detect_language() == "fil"
-
-
-def test_detect_language_lndh_lang_override(monkeypatch):
-    """LNDH_LANG=en → English (explicit override)."""
-    from sangaylikha import i18n, locales  # noqa: F401
-
-    monkeypatch.setenv("LNDH_LANG", "en")
-    assert i18n.detect_language() == "en"
-
-
-def test_detect_language_ignores_system_lang(monkeypatch):
-    """System locale vars ay hindi nakakaapekto — LNDH_LANG lang ang override."""
-    from sangaylikha import i18n, locales  # noqa: F401
-
-    monkeypatch.delenv("LNDH_LANG", raising=False)
-    monkeypatch.setenv("LANG", "en_US.UTF-8")
-    monkeypatch.setenv("LC_ALL", "en_US.UTF-8")
-    monkeypatch.setenv("LC_MESSAGES", "en_US")
-    monkeypatch.setenv("LANGUAGE", "en")
-    assert i18n.detect_language() == "fil"
 
 
 # ---------- v0.6.0: path-based ignore ----------
@@ -351,6 +272,5 @@ def test_venv_force_include_still_shows_empty_dir(tmp_path):
     )
     text = "\n".join(tree)
     assert ".venv" in text
-    # .venv/.gitignore has "*" — contents hidden (v0.7.0 behavior preserved)
     assert "pyvenv.cfg" not in text
     assert "README.md" in text
