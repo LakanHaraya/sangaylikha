@@ -234,3 +234,24 @@ def test_isama_and_w_together():
     args = _build_parser().parse_args(["-i", ".vscode", "-w", "*.log"])
     assert args.include == [".vscode"]
     assert args.ignore == ["*.log"]
+
+
+# ---------- v0.8.0: --huwag-treeignore ----------
+
+
+def test_huwag_treeignore_flag():
+    """--huwag-treeignore parses correctly."""
+    args = _build_parser().parse_args(["--huwag-treeignore"])
+    assert args.no_treeignore is True
+
+
+def test_no_treeignore_alias():
+    """--no-treeignore ay English alias."""
+    args = _build_parser().parse_args(["--no-treeignore"])
+    assert args.no_treeignore is True
+
+
+def test_treeignore_flag_default_false():
+    """Walang flag — default False (both loaded)."""
+    args = _build_parser().parse_args([])
+    assert args.no_treeignore is False

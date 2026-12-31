@@ -20,6 +20,7 @@ STRINGS = {
     "opt.include": "Mga pattern na sapilitang isasama (override lahat ng ignores)",
     "opt.title": "Pamagat ng markdown (default: 'Estruktura ng Direktoryo')",
     "opt.no_gitignore": "Huwag paganahin ang .gitignore loading",
+    "opt.no_treeignore": "Huwag paganahin ang .treeignore loading",
     "opt.include_output": "Isama ang output file sa tree",
     "opt.lang": "Wika ng interface (en, fil)",
     "opt.verbose": "Ipakita ang context help bago tumakbo",

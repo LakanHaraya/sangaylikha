@@ -75,4 +75,4 @@ na i-scan ang path na iyon.
 
 ---
 
-**Naliligaw?** Tingnan ang [Sintaksis](sintaksis.md) para sa `-r` at `--pati-resulta` flags, o [README](../README.md) para sa overview.
+**Naliligaw?** Tingnan ang [Paggamit](paggamit.md) para sa `-r` at `--pati-resulta` flags, o [README](../README.md) para sa overview.

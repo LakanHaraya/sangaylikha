@@ -73,6 +73,8 @@ Ang CI status ay makikita sa badge sa [README](../README.md).
 
 ## Project structure — Ano ang nasa loob
 
+## Project structure — Ano ang nasa loob
+
 ```text
 sangaylikha/
 ├── .github/
@@ -83,10 +85,11 @@ sangaylikha/
 │   └── settings.json
 ├── docs/
 │   ├── README.md
-│   ├── balewala.md
+│   ├── pagbubukod.md
+│   ├── paggamit.md
 │   ├── pagpapaunlad.md
+│   ├── pagsisimula.md
 │   ├── resulta.md
-│   ├── sintaksis.md
 │   ├── tatahakin.md
 │   └── wika.md
 ├── sangaylikha/
@@ -103,9 +106,11 @@ sangaylikha/
 │   └── version.py
 ├── tests/
 │   ├── test_cli.py
-│   ├── test_core.py
 │   ├── test_help.py
-│   └── test_symlink.py
+│   ├── test_i18n.py
+│   ├── test_ignore.py
+│   ├── test_symlink.py
+│   └── test_tree.py
 ├── .gitignore
 ├── CHANGELOG.md
 ├── LICENSE

@@ -4,7 +4,7 @@ Tests para sa ignore rules, force-include, at nested .gitignore.
 """
 
 from sangaylikha.core import generate_tree
-from sangaylikha.ignore import DEFAULT_IGNORE, parse_gitignore_file, should_ignore
+from sangaylikha.ignore import DEFAULT_IGNORE, parse_ignore_file, should_ignore
 
 
 def test_should_ignore_exact():
@@ -22,11 +22,11 @@ def test_default_ignore_contains_pio():
     assert ".git" in DEFAULT_IGNORE
 
 
-def test_parse_gitignore_file_skips_comments_and_blank(tmp_path):
-    """parse_gitignore_file — comments at blank lines ay ignored."""
+def test_parse_ignore_file_skips_comments_and_blank(tmp_path):
+    """parse_ignore_file — comments at blank lines ay ignored."""
     gi = tmp_path / ".gitignore"
     gi.write_text("# comment\n\nnode_modules\n*.log\n", encoding="utf-8")
-    patterns = parse_gitignore_file(str(gi))
+    patterns = parse_ignore_file(str(gi))
     assert "node_modules" in patterns
     assert "*.log" in patterns
     assert "# comment" not in patterns
@@ -274,3 +274,125 @@ def test_venv_force_include_still_shows_empty_dir(tmp_path):
     assert ".venv" in text
     assert "pyvenv.cfg" not in text
     assert "README.md" in text
+
+
+# ---------- v0.8.0: .treeignore ----------
+
+
+def test_treeignore_basic(tmp_path):
+    """Root .treeignore — patterns applied."""
+    (tmp_path / ".treeignore").write_text("build\n*.log\n")
+    (tmp_path / "build").mkdir()
+    (tmp_path / "build" / "x.txt").write_text("")
+    (tmp_path / "app.log").write_text("")
+    (tmp_path / "README.md").write_text("")
+
+    tree = generate_tree(str(tmp_path), set(), use_treeignore=True)
+    text = "\n".join(tree)
+    assert "build" not in text
+    assert "app.log" not in text
+    assert "README.md" in text
+
+
+def test_treeignore_nested(tmp_path):
+    """Nested .treeignore — scoped sa directory."""
+    (tmp_path / "lib").mkdir()
+    (tmp_path / "lib" / ".treeignore").write_text("private\n")
+    (tmp_path / "lib" / "private").mkdir()
+    (tmp_path / "lib" / "private" / "x.txt").write_text("")
+    (tmp_path / "other").mkdir()
+    (tmp_path / "other" / "private").mkdir()
+    (tmp_path / "other" / "private" / "y.txt").write_text("")
+
+    tree = generate_tree(str(tmp_path), set(), use_treeignore=True)
+    text = "\n".join(tree)
+    assert "x.txt" not in text
+    assert "y.txt" in text
+
+
+def test_treeignore_alongside_gitignore(tmp_path):
+    """Both .gitignore and .treeignore loaded (additive)."""
+    (tmp_path / ".gitignore").write_text("build\n")
+    (tmp_path / ".treeignore").write_text("docs\n")
+    (tmp_path / "build").mkdir()
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "README.md").write_text("")
+
+    tree = generate_tree(
+        str(tmp_path),
+        set(),
+        use_gitignore=True,
+        use_treeignore=True,
+    )
+    text = "\n".join(tree)
+    assert "build" not in text
+    assert "docs" not in text
+    assert "README.md" in text
+
+
+def test_treeignore_disabled_by_flag(tmp_path):
+    """use_treeignore=False — .treeignore not loaded."""
+    (tmp_path / ".treeignore").write_text("docs\n")
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "README.md").write_text("")
+
+    tree = generate_tree(str(tmp_path), set(), use_treeignore=False)
+    text = "\n".join(tree)
+    assert "docs" in text
+    assert "README.md" in text
+
+
+def test_treeignore_force_include_overrides(tmp_path):
+    """-i overrides .treeignore."""
+    (tmp_path / ".treeignore").write_text("docs\n")
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "guide.md").write_text("")
+
+    tree = generate_tree(
+        str(tmp_path),
+        set(),
+        include_patterns={"docs"},
+        use_treeignore=True,
+    )
+    text = "\n".join(tree)
+    assert "guide.md" in text
+
+
+def test_huwag_gitignore_still_loads_treeignore(tmp_path):
+    """--huwag-gitignore disables .gitignore only; .treeignore still loads."""
+    (tmp_path / ".gitignore").write_text("build\n")
+    (tmp_path / ".treeignore").write_text("docs\n")
+    (tmp_path / "build").mkdir()
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "README.md").write_text("")
+
+    tree = generate_tree(
+        str(tmp_path),
+        set(),
+        use_gitignore=False,
+        use_treeignore=True,
+    )
+    text = "\n".join(tree)
+    assert "build" in text  # gitignore disabled
+    assert "docs" not in text  # treeignore still active
+    assert "README.md" in text
+
+
+def test_treeignore_and_gitignore_same_dir(tmp_path):
+    """Both files sa parehong directory — pareho additive."""
+    (tmp_path / ".gitignore").write_text("tmp\n")
+    (tmp_path / ".treeignore").write_text("cache\n")
+    (tmp_path / "tmp").mkdir()
+    (tmp_path / "cache").mkdir()
+    (tmp_path / "public").mkdir()
+
+    tree = generate_tree(
+        str(tmp_path),
+        set(),
+        use_gitignore=True,
+        use_treeignore=True,
+    )
+    text = "\n".join(tree)
+    assert "tmp" not in text
+    assert "cache" not in text
+    assert "public" in text

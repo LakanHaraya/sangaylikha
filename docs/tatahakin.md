@@ -17,6 +17,7 @@ Mga ideyang malinaw nang naisip para sa mga susunod na bersiyon:
 Mga ideyang naitala pero hindi pa naikakatuwiran sa aktuwal na
 pangangailangan:
 
+- `--ipakita-default-ignore` / `--show-default-ignore` — ipakita ang `DEFAULT_IGNORE` patterns (built-in ignore list).
 - Project config (`.sangaylikha.toml`) — project-specific defaults.
 - Dry-run at overwrite prompt — `--pasilip`, `-y`/`--opo`.
 - Symlink target cleanup — alisin ang `\\?\` prefix sa Windows display.
@@ -42,4 +43,4 @@ Mga ideyang tinanggihan dahil labag sa LNDH engineering philosophy
 kasalukuyang functionality. Para sa kasaysayan ng mga nagawa na,
 tingnan ang [CHANGELOG.md](../CHANGELOG.md).
 
-**Naliligaw?** Tingnan ang [README](../README.md) para sa overview, o baliktarin ang damit.
+**Naliligaw?** Tingnan ang [README](../README.md) para sa overview, o balikan ang [Pagsisimula](pagsisimula.md).

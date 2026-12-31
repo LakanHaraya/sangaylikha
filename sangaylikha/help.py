@@ -90,6 +90,7 @@ def print_full_help() -> None:
     _flag_line("-i, --isama <PAT>...", _("opt.include"))
     _flag_line("-p, --pamagat <TEXT>", _("opt.title"))
     _flag_line("--huwag-gitignore", _("opt.no_gitignore"))
+    _flag_line("--huwag-treeignore", _("opt.no_treeignore"))
     _flag_line("--pati-resulta", _("opt.include_output"))
     _flag_line("-k, --wika <auto|fil|en>", _("opt.lang"))
     _flag_line("--masalita", _("opt.verbose"))
@@ -106,6 +107,7 @@ def print_full_help() -> None:
 def print_context_help(args) -> None:
     ignore = ", ".join(args.ignore) if args.ignore else _("label.none")
     gitignore = _("label.enabled") if not args.no_gitignore else _("label.disabled")
+    treeignore = _("label.enabled") if not args.no_treeignore else _("label.disabled")
     include_output_value = _("label.yes") if args.include_output else _("label.no")
     include_value = ", ".join(args.include) if args.include else _("label.none")
     lang_value = get_language()
@@ -117,6 +119,7 @@ def print_context_help(args) -> None:
     print(f"  {'isama':<14}:  {include_value}")
     print(f"  {'pamagat':<14}:  {args.title or _('default.title')}")
     print(f"  {'.gitignore':<14}:  {gitignore}")
+    print(f"  {'.treeignore':<14}:  {treeignore}")
     print(f"  {'pati-resulta':<14}:  {include_output_value}")
     print(f"  {'wika':<14}:  {lang_value}")
     print()
@@ -150,6 +153,8 @@ _OPTION_HELP: dict[str, tuple[str, str]] = {
     "with-output": ("--pati-resulta", "opt.include_output"),
     "huwag-gitignore": ("--huwag-gitignore", "opt.no_gitignore"),
     "no-gitignore": ("--huwag-gitignore", "opt.no_gitignore"),
+    "huwag-treeignore": ("--huwag-treeignore", "opt.no_treeignore"),
+    "no-treeignore": ("--huwag-treeignore", "opt.no_treeignore"),
 }
 
 # v0.6.3: Examples per option (keyed by help_key — pareho para sa Filipino/English alias)
@@ -176,6 +181,9 @@ _OPTION_EXAMPLES: dict[str, list[str]] = {
     ],
     "opt.no_gitignore": [
         "sangaylikha --huwag-gitignore",
+    ],
+    "opt.no_treeignore": [
+        "sangaylikha --huwag-treeignore",
     ],
     "opt.include_output": [
         "sangaylikha --pati-resulta -r docs/TREE.md",
@@ -205,6 +213,7 @@ _OPTION_RELATED: dict[str, list[str]] = {
     "opt.include": ["-w, --balewala"],
     "opt.title": ["-l, --landas", "-r, --resulta"],
     "opt.no_gitignore": ["-w, --balewala"],
+    "opt.no_treeignore": ["-w, --balewala"],
     "opt.include_output": ["-r, --resulta"],
     "opt.lang": [],
     "opt.verbose": [],

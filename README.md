@@ -13,45 +13,11 @@ Ang **sangaylikha** ay isang zero-runtime-dependency Python CLI na sumusuri ng d
 
 - Bumubuo ng nababasang directory tree sa Markdown.
 - Filipino ang default na wika; English ay available bilang explicit override.
-- Awtomatikong kumukuha ng ignore patterns mula sa root `.gitignore`.
+- Awtomatikong kumukuha ng ignore patterns mula sa `.gitignore` (root at nested) at `.treeignore`.
 - Path-based ignore patterns (Git-like), may glob support.
 - Force-include patterns (`-i/--isama`).
 - Ipinapakita ang symbolic links bilang `link -> target` (hindi sinusundan).
 - Lumilikha ng output directory kung hindi pa ito umiiral.
-
-## Mga kinakailangan
-
-- Python **3.11 o mas bago**.
-- `pip` para sa installation.
-
-Walang third-party runtime dependency ang sangaylikha. Ginagamit lamang nito ang Python standard library.
-
-## Installation
-
-```bash
-git clone https://github.com/LakanHaraya/sangaylikha.git
-cd sangaylikha
-python -m pip install -e .
-```
-
-Pagkatapos, maaari nang gamitin ang `sangaylikha` command:
-
-```bash
-sangaylikha --tulong
-```
-
-Para sa development setup (tests, lint), tingnan ang [Pagpapaunlad](docs/pagpapaunlad.md).
-
-## Mabilisang paggamit
-
-```bash
-sangaylikha                        # default: i-scan ang ., DIREKTORYO.md
-sangaylikha -l ./src               # i-scan ang ./src
-sangaylikha -l src/ -r docs/TREE.md -p "Estruktura ng Proyekto"
-sangaylikha -i .vscode             # force-include .vscode
-sangaylikha ?                      # quick help
-sangaylikha --tulong               # full help
-```
 
 ## Dokumentasyon
 
@@ -59,12 +25,13 @@ Masusing gabay para sa bawat aspekto ng tool:
 
 | Dokumento | Nilalaman |
 |---|---|
-| [Sintaksis](docs/sintaksis.md) | Paggamit, options table, exit codes, halimbawa |
-| [Balewala](docs/balewala.md) | Ignore rules, priority, patterns, limitations |
-| [Wika](docs/wika.md) | Language detection, override, aliases |
-| [Resulta](docs/resulta.md) | Output format, symbolic links, output directory |
-| [Pagpapaunlad](docs/pagpapaunlad.md) | Development setup, tests, CI, project structure, pag-aambag |
-| [Tatahakin](docs/tatahakin.md) | Roadmap — planado, isinasaalang-alang, wala sa saklaw |
+| **[Pagsisimula](docs/pagsisimula.md)** | Unang hakbang para sa bagong user |
+| [Paggamit](docs/paggamit.md) | CLI options, exit codes, at mga halimbawa |
+| [Pagbubukod](docs/pagbubukod.md) | Ignore rules, priority, at patterns |
+| [Wika](docs/wika.md) | Language detection, override |
+| [Resulta](docs/resulta.md) | Output format, at symbolic links |
+| [Pagpapaunlad](docs/pagpapaunlad.md) | Development setup, tests, CI, at pag-aambag |
+| [Tatahakin](docs/tatahakin.md) | Ang mga pinaplano, isinasaalang-alang, at wala sa saklaw |
 
 ## Changelog
 

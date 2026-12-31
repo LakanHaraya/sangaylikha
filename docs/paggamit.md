@@ -1,9 +1,9 @@
-# Sintaksis — Paggamit ng CLI
+# Paggamit — CLI Reference
 
 Ito ang gabay sa CLI interface ng sangaylikha. Sakop nito ang pagtawag
 ng tool, mga available na opsiyon, exit codes, at mga karaniwang
 halimbawa. Kung bago ka sa tool, simulan sa
-[Mabilisang paggamit](../README.md#mabilisang-paggamit) muna.
+[Pagsisimula](pagsisimula.md) muna.
 
 ## Paggamit — Paano tumawag ng tool
 
@@ -47,7 +47,8 @@ Lahat ng flag na tumatanggap ng value o umaakto bilang switch:
 | `-t`, `-h` | `--tulong` | `--help` | Ipakita ang help |
 | `-v` | `--bersiyon` | `--version` | Ipakita ang bersiyon |
 | `-k` | `--wika` | `--lang` | Wika ng interface: `auto`, `en`, `fil` |
-| — | `--huwag-gitignore` | `--no-gitignore` | Huwag basahin ang root `.gitignore` |
+| — | `--huwag-gitignore` | `--no-gitignore` | Huwag basahin ang `.gitignore` (root + nested) |
+| — | `--huwag-treeignore` | `--no-treeignore` | Huwag basahin ang `.treeignore` (root + nested) |
 | — | `--pati-resulta` | `--with-output` | Isama ang output file sa tree |
 | — | `--masalita` | `--verbose` | Ipakita ang context help bago bumuo ng tree |
 
@@ -58,7 +59,7 @@ sangaylikha --tulong landas
 sangaylikha -t resulta
 ```
 
-Para sa ignore patterns at priority, tingnan ang [Balewala](balewala.md).
+Para sa ignore patterns at priority, tingnan ang [Pagbubukod](pagbubukod.md).
 
 ## Exit codes — Ano ang ibig sabihin ng numero
 
@@ -122,4 +123,4 @@ sangaylikha --masalita -l src/ -r out.md
 
 ---
 
-**Naliligaw?** Tingnan ang [README](../README.md) para sa overview, o [Balewala](balewala.md) para sa ignore rules.
+**Naliligaw?** Tingnan ang [README](../README.md) para sa overview, o [Pagbubukod](pagbubukod.md) para sa ignore rules.
