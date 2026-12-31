@@ -76,6 +76,13 @@ def _build_parser() -> argparse.ArgumentParser:
         help=i18n._("opt.no_gitignore"),
     )
     parser.add_argument(
+        "--huwag-treeignore",
+        "--no-treeignore",
+        dest="no_treeignore",
+        action="store_true",
+        help=i18n._("opt.no_treeignore"),
+    )
+    parser.add_argument(
         "--pati-resulta",
         "--with-output",
         dest="include_output",
@@ -193,6 +200,7 @@ def main(argv: list[str] | None = None) -> int:
         include_name=include_name,
         include_patterns=include_patterns,
         use_gitignore=not args.no_gitignore,
+        use_treeignore=not args.no_treeignore,
     )
     title = args.title or i18n._("default.title")
     save_markdown(tree, args.output, title)

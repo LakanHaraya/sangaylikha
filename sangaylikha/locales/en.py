@@ -20,6 +20,7 @@ STRINGS = {
     "opt.include": "Force-include patterns (override all ignores)",
     "opt.title": "Markdown title (default: 'Directory Structure')",
     "opt.no_gitignore": "Disable .gitignore loading",
+    "opt.no_treeignore": "Disable .treeignore loading",
     "opt.include_output": "Include the output file in the tree",
     "opt.lang": "Interface language (en, fil)",
     "opt.verbose": "Show context help before running",

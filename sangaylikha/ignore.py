@@ -64,11 +64,14 @@ DEFAULT_IGNORE: set[str] = {
 }
 
 
-def parse_gitignore_file(path: str) -> set[str]:
-    """Parse a single .gitignore file. Returns set of patterns.
+def parse_ignore_file(path: str) -> set[str]:
+    """Parse a single ignore file (.gitignore or .treeignore).
 
     Comments (#) at blank lines ay ignored. Trailing slash ay tinatanggal
     (directory marker, hindi kailangan sa pattern matching).
+
+    Ginagamit para sa parehong .gitignore at .treeignore files — same
+    format, same parsing rules.
 
     utf-8-sig — handles BOM automatically (some editors add BOM sa
     UTF-8 files, lalo na sa Windows).
@@ -164,13 +167,13 @@ def should_ignore(
     name: str,
     patterns: set[str],
     rel_path: str = "",
-    gitignore_scopes: list[tuple[str, set[str]]] | None = None,
+    ignore_scopes: list[tuple[str, set[str]]] | None = None,
 ) -> bool:
     """True kung tumutugma ang name o rel_path sa alinmang ignore pattern.
 
-    Priority (v0.7.0):
+    Priority (v0.8.0):
     1. `patterns` — DEFAULT_IGNORE + -w (root-relative or basename)
-    2. `gitignore_scopes` — nested .gitignore, per-directory scoped
+    2. `ignore_scopes` — nested .gitignore at .treeignore, per-directory scoped
 
     Git-like semantics (v0.6.0):
     - No slash: basename match
@@ -191,8 +194,8 @@ def should_ignore(
     if _matches_any(name, rel_path, patterns):
         return True
 
-    if gitignore_scopes:
-        for scope, scope_patterns in gitignore_scopes:
+    if ignore_scopes:
+        for scope, scope_patterns in ignore_scopes:
             if scope == "":
                 # Root .gitignore — walang scoping, root-relative
                 if _matches_any(name, rel_path, scope_patterns):

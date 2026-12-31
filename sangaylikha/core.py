@@ -8,7 +8,7 @@ from __future__ import annotations
 import os
 
 from sangaylikha.ignore import (
-    parse_gitignore_file,
+    parse_ignore_file,
     should_ignore,
     should_include,
 )
@@ -20,6 +20,7 @@ def generate_tree(
     include_name: str | None = None,
     include_patterns: set[str] | None = None,
     use_gitignore: bool = False,
+    use_treeignore: bool = False,
 ) -> list[str]:
     """Bumuo ng tree lines para sa `start_path`.
 
@@ -54,16 +55,23 @@ def generate_tree(
         except (PermissionError, FileNotFoundError):
             return
 
-        # Load .gitignore for this directory BEFORE filtering entries.
-        # Ito ay para ang scope ay available sa should_ignore() kapag
-        # nagfi-filter ng entries sa directory na ito (at descendants).
-        pushed_scope = False
+        # Load .gitignore at .treeignore for this directory BEFORE
+        # filtering entries. Both are additive — walang override sa
+        # pagitan nila (force-include `-i` pa rin ang pinakamataas).
+        pushed_scopes = 0
         if use_gitignore and ".gitignore" in entries:
             gi_path = os.path.join(dir_path, ".gitignore")
-            gi_patterns = parse_gitignore_file(gi_path)
+            gi_patterns = parse_ignore_file(gi_path)
             if gi_patterns:
                 scope_stack.append((rel_prefix, gi_patterns))
-                pushed_scope = True
+                pushed_scopes += 1
+
+        if use_treeignore and ".treeignore" in entries:
+            ti_path = os.path.join(dir_path, ".treeignore")
+            ti_patterns = parse_ignore_file(ti_path)
+            if ti_patterns:
+                scope_stack.append((rel_prefix, ti_patterns))
+                pushed_scopes += 1
 
         # Filter entries — include_name > include_patterns > ignore
         filtered = []
@@ -98,8 +106,8 @@ def generate_tree(
                 extension = "    " if is_last else "│   "
                 walk(full, prefix + extension, rel_path)
 
-        # Pop this directory's scope before returning
-        if pushed_scope:
+        # Pop scopes pushed by this directory before returning
+        for _ in range(pushed_scopes):
             scope_stack.pop()
 
     lines.append(os.path.basename(os.path.abspath(start_path)) + "/")
