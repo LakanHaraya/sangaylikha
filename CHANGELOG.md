@@ -27,6 +27,72 @@ at ang proyektong ito ay sumusunod sa [Semantic Versioning](https://semver.org/)
 
 ---
 
+## [0.8.0] — 2027-01-01
+
+### ⚠️ Bumabasag na Pagbabago
+
+- **Internal API changes** (walang CLI breaking):
+  * `parse_gitignore_file()` renamed sa `parse_ignore_file()` (generic)
+  * `should_ignore()` parameter: `gitignore_scopes` → `ignore_scopes`
+  * `generate_tree()` — bagong `use_treeignore: bool = False` parameter
+
+### Nadagdag
+
+- **`.treeignore` support:**
+  * Hiwalay na ignore file para sa tree-specific rules
+  * Root at nested (per-directory scoped) — same semantics ng `.gitignore`
+  * Additive sa `.gitignore` — pareho silang nag-a-apply (kung existing)
+- **Bagong flags:**
+  * `--huwag-treeignore` / `--no-treeignore` — disable `.treeignore` loading
+  * `--huwag-gitignore` — disables `.gitignore` only (`.treeignore` still loads)
+- **Bagong tests (10):**
+  * `tests/test_ignore.py`: 7 bagong tests para sa `.treeignore` scenarios
+  * `tests/test_cli.py`: 3 bagong tests para sa flag parsing
+- **Docs restructure:**
+  * `docs/sintaksis.md` → `docs/paggamit.md` (rename)
+  * `docs/balewala.md` → `docs/pagbubukod.md` (rename)
+  * Bagong `docs/pagsisimula.md` — getting started guide
+  * `README.md` — lean landing page (~45 lines)
+  * `docs/README.md` — updated index (7 docs, may Pagsisimula)
+- **Documentation para sa `.treeignore`:**
+  * `docs/pagbubukod.md` — bagong major section: `.treeignore`
+  * `docs/paggamit.md` — `--huwag-treeignore` sa options table
+  * `docs/tatahakin.md` — `--ipakita-default-ignore` idea sa Isinasaalang-alang
+
+### Nabago
+
+- **Priority (additive model, dokumentado):**
+  1. `-i/--isama` (force-include — nananaig sa lahat)
+  2. `-w/--balewala` (custom exclude)
+  3. `.treeignore` (tree-specific, root + nested)
+  4. `.gitignore` (general, root + nested)
+  5. `DEFAULT_IGNORE` (built-in defaults)
+- `--huwag-gitignore` semantics: disables `.gitignore` only (literal);
+  `.treeignore` ay may sariling flag (`--huwag-treeignore`)
+- `docs/paggamit.md` — `--huwag-gitignore` description: "root `.gitignore`" → "`.gitignore` (root + nested)"
+  (outdated since v0.7.0)
+- `docs/pagpapaunlad.md` — Project structure: updated docs/ at tests/ files
+
+### Inayos
+
+- `docs/paggamit.md` — outdated `--huwag-gitignore` description (root → root + nested)
+- `docs/pagpapaunlad.md` — Project structure: docs/ (may `pagsisimula.md`, `paggamit.md`, `pagbubukod.md`) at tests/ (may `test_i18n.py`, `test_ignore.py`, `test_tree.py`)
+
+### Migration mula v0.7.2
+
+- **Walang breaking changes para sa CLI users**
+- Backward compat: lahat ng existing commands ay gumagana pa rin
+- Bagong available: `.treeignore` file, `--huwag-treeignore` flag
+- Internal API (para sa library users):
+  * `from sangaylikha.ignore import parse_gitignore_file` → `parse_ignore_file`
+  * `should_ignore(..., gitignore_scopes=...)` → `ignore_scopes=...`
+  * `generate_tree(..., use_gitignore=...)` — may bagong `use_treeignore=...` param
+- Docs:
+  * `docs/sintaksis.md` → `docs/paggamit.md`
+  * `docs/balewala.md` → `docs/pagbubukod.md`
+
+---
+
 ## [0.7.2] — 2027-01-01
 
 ### Nabago
