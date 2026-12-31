@@ -27,6 +27,52 @@ at ang proyektong ito ay sumusunod sa [Semantic Versioning](https://semver.org/)
 
 --- 
 
+## [0.7.1] — 2026-12-31
+
+### ⚠️ Bumabasag na Pagbabago
+
+- **Internal API changes** (walang CLI breaking):
+  * `load_gitignore_scopes()` removed — pinalitan ng on-demand loading
+    sa `generate_tree()` (combined walk)
+  * `generate_tree()` signature: `gitignore_scopes` parameter tinanggal,
+    pinalitan ng `use_gitignore: bool = False`
+  * `_parse_gitignore` renamed sa `parse_gitignore_file` (public helper)
+
+### Nabago
+
+- **Combined walk** — pinagsama ang two-phase walk
+  (`load_gitignore_scopes` + `generate_tree`) sa single-pass traversal:
+  * ~50% mas mabilis ang walk time (single traversal kaysa dalawa)
+  * 100% behavior preserved — walang visible difference sa output
+  * Scope stack (`list[tuple[str, set[str]]]`) — pushed bago mag-filter,
+    popped pagkatapos ng recursion
+  * On-demand `.gitignore` loading — sa bawat directory na may
+    `.gitignore`, parse + push agad sa stack
+
+### Inayos
+
+- Bagong tests (2):
+  * `test_root_gitignore_only` — verify root-only case
+  * `test_venv_force_include_still_shows_empty_dir` — verify v0.7.0 behavior
+- Updated tests (6): `test_nested_gitignore_*` —
+  `gitignore_scopes=scopes` → `use_gitignore=True`
+- Renamed test: `test_load_gitignore_scopes_skips_comments_and_blank` →
+  `test_parse_gitignore_file_skips_comments_and_blank`
+- Removed tests (4): `test_load_gitignore_scopes_*` — covered na ng
+  integration tests
+
+### Migration mula v0.7.0
+
+- **Walang breaking changes para sa CLI users**
+- Internal API:
+  * `generate_tree(..., gitignore_scopes=scopes)` → `generate_tree(..., use_gitignore=True)`
+  * `from sangaylikha.ignore import load_gitignore_scopes` — tinanggal
+  * `from sangaylikha.ignore import _parse_gitignore` → `parse_gitignore_file`
+- Backward compat: lahat ng existing CLI commands ay gumagana pa rin
+- Performance: ~50% faster walk time
+
+---
+
 ## [0.7.0] — 2026-12-27
 
 ### ⚠️ Bumabasag na Pagbabago

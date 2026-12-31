@@ -149,7 +149,7 @@ Kung gusto mong ipakita ang `.venv/` contents:
 
 ```bash
 # Force-include ang lahat ng .venv contents
-sangaylikha -i .venv -i ".venv/*"
+sangaylikha -i .venv ".venv/*"
 
 # o i-disable lahat ng .gitignore
 sangaylikha -i .venv --huwag-gitignore

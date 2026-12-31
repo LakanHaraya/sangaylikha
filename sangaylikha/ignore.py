@@ -1,12 +1,18 @@
 """
 sangaylikha/ignore.py
 Ignore rule handling for sangaylikha.
+
+v0.7.1: Combined walk — .gitignore loading ay ginagawa on-demand
+sa core.py's walk. Ang module na ito ay nagbibigay ng:
+- parse_gitignore_file() — parse single .gitignore
+- should_ignore() — pattern matching (tumatanggap ng scopes)
+- should_include() — force-include matching
+- DEFAULT_IGNORE — built-in safe defaults
 """
 
 from __future__ import annotations
 
 import fnmatch
-import os
 
 # ============================================================
 # DEFAULT_IGNORE — Safe defaults
@@ -58,7 +64,7 @@ DEFAULT_IGNORE: set[str] = {
 }
 
 
-def _parse_gitignore(gitignore_path: str) -> set[str]:
+def parse_gitignore_file(path: str) -> set[str]:
     """Parse a single .gitignore file. Returns set of patterns.
 
     Comments (#) at blank lines ay ignored. Trailing slash ay tinatanggal
@@ -66,10 +72,13 @@ def _parse_gitignore(gitignore_path: str) -> set[str]:
 
     utf-8-sig — handles BOM automatically (some editors add BOM sa
     UTF-8 files, lalo na sa Windows).
+
+    Bumalik ng empty set kung OSError (file not found, unreadable, o
+    directory sa halip na file).
     """
     patterns: set[str] = set()
     try:
-        with open(gitignore_path, encoding="utf-8-sig") as f:
+        with open(path, encoding="utf-8-sig") as f:
             for line in f:
                 line = line.strip()
                 if not line or line.startswith("#"):
@@ -78,63 +87,6 @@ def _parse_gitignore(gitignore_path: str) -> set[str]:
     except OSError:
         return set()
     return patterns
-
-
-# ============================================================
-# load_gitignore_scopes — Recursive .gitignore loading (v0.7.0)
-#
-# BAKIT bago ang function (dating load_gitignore)?
-#   Ang v0.6.0 ay root-only — isang .gitignore lang ang binabasa.
-#   Sa v0.7.0, sinusuportahan na ang nested .gitignore (subdirectory
-#   level) — bawat .gitignore ay scoped sa kanyang directory.
-#
-# RETURN FORMAT: list of (scope, patterns) tuples
-#   - Root .gitignore: ("", {"build", "*.log"})
-#   - lib/.gitignore: ("lib", {"private"})
-#   - lib/ktr/.gitignore: ("lib/ktr", {"cache"})
-#
-# SCOPING RULE:
-#   Ang "private" sa lib/.gitignore ay tumutugma lang sa lib/private/.
-#   Hindi ito tumutugma sa other/private/ (outside scope) o private/
-#   (root level — outside scope).
-#
-# PERFORMANCE:
-#   os.walk traverses lahat ng subdirectories. Para sa project na may
-#   .venv/ (~100 subdirs), ~100 extra filesystem stat calls (~10-50ms).
-#   Acceptable — ang tree walk ay pareho rin ang traversal cost.
-#
-# BAKIT onerror callback?
-#   Graceful handling ng permission errors — hindi mag-crash ang tool
-#   kung may inaccessible directory (hal. restricted permissions).
-# ============================================================
-def load_gitignore_scopes(root: str) -> list[tuple[str, set[str]]]:
-    """Recursively load all .gitignore files, with scoped patterns.
-
-    Returns list of (relative_dir, patterns) tuples. Empty list kung
-    walang .gitignore files na nahanap.
-
-    Ang bawat scope ay relative sa `root` — "" para sa root, "lib" para
-    sa lib/, "lib/ktr" para sa lib/ktr/.
-
-    Ang patterns sa bawat scope ay tumutugma LANG sa loob ng scope
-    directory. Ito ay Git-like semantics.
-    """
-    scopes: list[tuple[str, set[str]]] = []
-
-    def on_error(_err: OSError) -> None:
-        # Skip inaccessible directories gracefully
-        pass
-
-    for dirpath, _dirnames, filenames in os.walk(root, onerror=on_error):
-        if ".gitignore" not in filenames:
-            continue
-        rel_dir = os.path.relpath(dirpath, root)
-        scope = "" if rel_dir == "." else rel_dir.replace("\\", "/")
-        patterns = _parse_gitignore(os.path.join(dirpath, ".gitignore"))
-        if patterns:
-            scopes.append((scope, patterns))
-
-    return scopes
 
 
 # ============================================================

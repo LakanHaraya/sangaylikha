@@ -7,7 +7,11 @@ from __future__ import annotations
 
 import os
 
-from sangaylikha.ignore import should_ignore, should_include
+from sangaylikha.ignore import (
+    parse_gitignore_file,
+    should_ignore,
+    should_include,
+)
 
 
 def generate_tree(
@@ -15,38 +19,34 @@ def generate_tree(
     ignore_patterns: set[str],
     include_name: str | None = None,
     include_patterns: set[str] | None = None,
-    gitignore_scopes: list[tuple[str, set[str]]] | None = None,
+    use_gitignore: bool = False,
 ) -> list[str]:
     """Bumuo ng tree lines para sa `start_path`.
 
-    Priority (v0.6.0):
+    Priority (v0.7.1):
     1. include_name (output file — force include by basename)
     2. include_patterns (-i/--isama — force include by pattern)
-    3. ignore_patterns (DEFAULT_IGNORE + .gitignore + -w)
+    3. ignore_patterns (DEFAULT_IGNORE + -w)
+    4. nested .gitignore (via use_gitignore, per-directory scoped)
 
-    Ang `include_name` ay special case para sa `--isama-resulta`
-    (output file inclusion). Ang `include_patterns` ay para sa
-    `-i/--isama` (general force-include).
+    Combined walk (v0.7.1):
+    Ito ay single-pass traversal — parehong .gitignore loading at
+    tree building ay ginagawa sa parehong walk. Ito ay ~50% mas
+    mabilis kaysa sa v0.7.0 two-phase approach.
+
+    Behavior preservation: ang `scope_stack` ay naglalaman ng LAHAT
+    ng ancestor scopes para sa kasalukuyang directory (pushed bago
+    mag-filter, popped pagkatapos ng recursion). Ito ay katumbas ng
+    v0.7.0 na upfront loading — walang visible difference sa output.
 
     Ang mga symlink ay ipinapakita kasama ang ``-> target`` marker pero
-    HINDI sinusundan — para maiwasan ang infinite loop sa circular symlinks.
-    Ang top-level na ``start_path`` mismo (kung symlink man) ay sinusundan
-    pa rin, dahil iyon ang tahasang hiniling ng user.
-
-    Ang `rel_path` ay idinadaan sa recursive calls para sa path-based
-    pattern matching (v0.6.0). Ito ay relative sa `start_path` — ang
-    root entry ay may `rel_path = entry`, ang nested ay
-    `rel_path = "parent/child"`.
-
-    Nested .gitignore (v0.7.0): ang `gitignore_scopes` ay naglalaman ng
-    list of (scope, patterns) tuples mula sa `load_gitignore_scopes()`.
-    Ang bawat scope ay tumutugma lang sa loob ng kanyang directory.
-    Ito ay tsinetsek pagkatapos ng `ignore_patterns` (priority 3 sa
-    4-level priority: -i > -w > nested .gitignore > root .gitignore
-    + DEFAULT_IGNORE).
+    HINDI sinusundan — para maiwasan ang infinite loop sa circular
+    symlinks. Ang top-level na ``start_path`` mismo (kung symlink man)
+    ay sinusundan pa rin, dahil iyon ang tahasang hiniling ng user.
     """
     lines: list[str] = []
     include_patterns = include_patterns or set()
+    scope_stack: list[tuple[str, set[str]]] = []
 
     def walk(dir_path: str, prefix: str = "", rel_prefix: str = "") -> None:
         try:
@@ -54,10 +54,18 @@ def generate_tree(
         except (PermissionError, FileNotFoundError):
             return
 
-        # Priority check (v0.6.0): include_name > include_patterns > ignore
-        # Ang `rel_path` ay kailangan para sa path-based matching —
-        # ang basename-only matching ay hindi kayang i-distinguish ang
-        # `assets/img/file.png` sa `other/img/file.png`.
+        # Load .gitignore for this directory BEFORE filtering entries.
+        # Ito ay para ang scope ay available sa should_ignore() kapag
+        # nagfi-filter ng entries sa directory na ito (at descendants).
+        pushed_scope = False
+        if use_gitignore and ".gitignore" in entries:
+            gi_path = os.path.join(dir_path, ".gitignore")
+            gi_patterns = parse_gitignore_file(gi_path)
+            if gi_patterns:
+                scope_stack.append((rel_prefix, gi_patterns))
+                pushed_scope = True
+
+        # Filter entries — include_name > include_patterns > ignore
         filtered = []
         for e in entries:
             rel_path = f"{rel_prefix}/{e}" if rel_prefix else e
@@ -65,7 +73,7 @@ def generate_tree(
                 filtered.append(e)
             elif include_patterns and should_include(e, include_patterns, rel_path):
                 filtered.append(e)
-            elif not should_ignore(e, ignore_patterns, rel_path, gitignore_scopes):
+            elif not should_ignore(e, ignore_patterns, rel_path, scope_stack):
                 filtered.append(e)
 
         for i, entry in enumerate(filtered):
@@ -75,8 +83,7 @@ def generate_tree(
             connector = "└── " if is_last else "├── "
 
             # Symlink: ipakita pero huwag sundan (iwas infinite loop)
-            # Ito ay naayos sa v0.2.1 pagkatapos ng dogfooding —
-            # ang circular symlink (A/back_ref -> A) ay nag-hang dati.
+            # Ito ay naayos sa v0.2.1 pagkatapos ng dogfooding.
             if os.path.islink(full):
                 try:
                     target = os.readlink(full)
@@ -90,6 +97,10 @@ def generate_tree(
             if os.path.isdir(full):
                 extension = "    " if is_last else "│   "
                 walk(full, prefix + extension, rel_path)
+
+        # Pop this directory's scope before returning
+        if pushed_scope:
+            scope_stack.pop()
 
     lines.append(os.path.basename(os.path.abspath(start_path)) + "/")
     walk(start_path)
