@@ -17,6 +17,7 @@ Mga ideyang malinaw nang naisip para sa mga susunod na bersiyon:
 Mga ideyang naitala pero hindi pa naikakatuwiran sa aktuwal na
 pangangailangan:
 
+- `--ipakita-default-ignore` / `--show-default-ignore` — ipakita ang `DEFAULT_IGNORE` patterns (built-in ignore list).
 - Project config (`.sangaylikha.toml`) — project-specific defaults.
 - Dry-run at overwrite prompt — `--pasilip`, `-y`/`--opo`.
 - Symlink target cleanup — alisin ang `\\?\` prefix sa Windows display.
