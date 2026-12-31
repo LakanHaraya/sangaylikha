@@ -25,6 +25,32 @@ at ang proyektong ito ay sumusunod sa [Semantic Versioning](https://semver.org/)
 - PyPI publishing
 - Lisensya: GPLv3 consideration
 
+---
+
+## [0.7.2] — 2027-01-01
+
+### Nabago
+
+- **Test structure refactor** — hinati ang `tests/test_core.py`
+  (30 tests) sa 3 files ayon sa concern:
+  * `tests/test_ignore.py` — 22 tests (ignore rules, force-include,
+    nested `.gitignore`, path-based ignore)
+  * `tests/test_tree.py` — 4 tests (`generate_tree`, `save_markdown`,
+    `include_name`)
+  * `tests/test_i18n.py` — 4 tests (language detection, `LNDH_LANG`,
+    system locale vars)
+
+### Inayos
+
+- Test file organization — mas malinaw ang bawat file by concern
+- Preparation para sa v0.8.0 (`.treeignore` tests → `test_ignore.py`)
+
+### Migration mula v0.7.1
+
+- Walang breaking changes
+- Walang behavior changes — pure test refactor
+- Test count unchanged: **68 passed, 2 skipped**
+
 --- 
 
 ## [0.7.1] — 2026-12-31
