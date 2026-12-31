@@ -47,7 +47,8 @@ Lahat ng flag na tumatanggap ng value o umaakto bilang switch:
 | `-t`, `-h` | `--tulong` | `--help` | Ipakita ang help |
 | `-v` | `--bersiyon` | `--version` | Ipakita ang bersiyon |
 | `-k` | `--wika` | `--lang` | Wika ng interface: `auto`, `en`, `fil` |
-| — | `--huwag-gitignore` | `--no-gitignore` | Huwag basahin ang root `.gitignore` |
+| — | `--huwag-gitignore` | `--no-gitignore` | Huwag basahin ang `.gitignore` (root + nested) |
+| — | `--huwag-treeignore` | `--no-treeignore` | Huwag basahin ang `.treeignore` (root + nested) |
 | — | `--pati-resulta` | `--with-output` | Isama ang output file sa tree |
 | — | `--masalita` | `--verbose` | Ipakita ang context help bago bumuo ng tree |
 

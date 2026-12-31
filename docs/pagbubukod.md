@@ -11,13 +11,14 @@ sa pinakamababa):
 
 1. **`-i/--isama`** — force-include (nananaig sa lahat)
 2. **`-w/--balewala`** — custom exclude patterns
-3. **`.gitignore`** — root at nested (per-directory scoped)
-4. **Built-in defaults** — pinakamababa
+3. **`.treeignore`** — tree-specific ignore (root at nested)
+4. **`.gitignore`** — general ignore (root at nested)
+5. **Built-in defaults** — pinakamababa
 
 Ang `-i` ay palaging nananaig — kung tumugma ang pattern, isasama ang
-entry kahit nasa `DEFAULT_IGNORE`, `.gitignore`, o `-w` pa.
+entry kahit nasa `DEFAULT_IGNORE`, `.treeignore`, `.gitignore`, o `-w` pa.
 
-Ang `-w`, `.gitignore` (root + nested), at `DEFAULT_IGNORE` ay **additive**
+Ang `-w`, `.treeignore`, `.gitignore`, at `DEFAULT_IGNORE` ay **additive**
 — kung tumugma sa alinman, ignored ang entry. Walang override sa
 pagitan nila (negation support ay nasa Limitasyon).
 
@@ -35,10 +36,11 @@ __pycache__         env                     .pio
 *.pyo               .idea                   dist
 ```
 
-**Tandaan:** Ang `--huwag-gitignore` ay hindi nag-aalis sa built-in
-defaults o sa custom patterns. Pinipigilan lamang nito ang pag-load ng
-`.gitignore` (root + nested). Kung gusto mong isama ang isang pattern
-na nasa defaults (hal. `.vscode`), gamitin ang `-i .vscode`.
+**Tandaan:** Ang `--huwag-gitignore` at `--huwag-treeignore` ay hindi
+nag-aalis sa built-in defaults o sa custom patterns. Pinipigilan lang
+nito ang pag-load ng kani-kanilang ignore files. Kung gusto mong isama
+ang isang pattern na nasa defaults (hal. `.vscode`), gamitin ang
+`-i .vscode`.
 
 ## Custom patterns (`-w`) — Paano magdagdag ng sariling rules
 
@@ -154,6 +156,92 @@ sangaylikha -i .venv ".venv/*"
 # o i-disable lahat ng .gitignore
 sangaylikha -i .venv --huwag-gitignore
 ```
+
+## Ang `.treeignore` — Project-specific ignore rules
+
+Ang `.treeignore` ay isang **hiwalay na ignore file** na partikular
+para sa sangaylikha. Ito ay katulad ng `.gitignore` ngunit hiwalay ang
+file — para sa tree-specific rules.
+
+### Bakit may hiwalay na file?
+
+| Scenario | `.gitignore` | `.treeignore` |
+|---|---|---|
+| Gusto mong i-exclude ang `build/` mula sa Git **at** tree | ✅ | — |
+| Gusto mong i-exclude ang `build/` mula sa tree **pero** iko-commit sa Git | — | ✅ |
+| Gusto mong i-exclude ang `docs/internal/` mula sa tree output, pero nasa Git | — | ✅ |
+| Gusto mong i-exclude ang `.vscode/` mula sa tree pero may team setup docs | — | ✅ |
+
+### Semantics — Kapareho ng `.gitignore`
+
+Ang `.treeignore` ay may parehong syntax at semantics ng `.gitignore`:
+
+- **Root at nested** — binabasa ang lahat ng `.treeignore` sa tree
+- **Per-directory scoped** — ang pattern sa `lib/.treeignore` ay tumutugma
+  lang sa loob ng `lib/`
+- **Basename at path-based patterns** — pareho ng `.gitignore`
+- **Comments (`#`) at blank lines** — ignored
+
+### Additive — Pareho ng `.gitignore`
+
+Ang `.treeignore` at `.gitignore` ay **additive** — pareho silang
+nag-a-apply (kung may existing files). Walang override sa pagitan nila:
+
+```text
+scan_root/
+├── .gitignore          # may "build"
+├── .treeignore         # may "docs"
+├── build/              # IGNORED (via .gitignore)
+├── docs/               # IGNORED (via .treeignore)
+└── public/             # VISIBLE
+```
+
+Default behavior: **both loaded** (kung existing ang files).
+
+### Pag-disable ng `.treeignore`
+
+Gamitin ang `--huwag-treeignore` / `--no-treeignore`:
+
+```bash
+sangaylikha --huwag-treeignore
+```
+
+**Tandaan:** Ang `--huwag-gitignore` ay para sa `.gitignore` **lang**.
+Hindi nito na-disable ang `.treeignore` — gamitin ang
+`--huwag-treeignore` para doon.
+
+| Command | `.gitignore` | `.treeignore` |
+|---|---|---|
+| `sangaylikha` | ✅ Loaded | ✅ Loaded |
+| `sangaylikha --huwag-gitignore` | ❌ Disabled | ✅ Loaded |
+| `sangaylikha --huwag-treeignore` | ✅ Loaded | ❌ Disabled |
+| `sangaylikha --huwag-gitignore --huwag-treeignore` | ❌ Disabled | ❌ Disabled |
+
+### Halimbawa
+
+```text
+project/
+├── .gitignore          # "build"
+├── .treeignore         # "docs/internal"
+├── build/              # IGNORED (.gitignore)
+├── docs/
+│   ├── internal/       # IGNORED (.treeignore)
+│   └── public/         # VISIBLE
+└── README.md           # VISIBLE
+```
+
+### Interaction sa ibang sources
+
+| Source | `.treeignore` |
+|---|---|
+| `-i/--isama` | Nananaig — force-include kahit na may `.treeignore` |
+| `-w/--balewala` | Additive — parehong gumagana |
+| `.gitignore` | Additive — parehong gumagana |
+| `DEFAULT_IGNORE` | Additive — parehong gumagana |
+| `--huwag-treeignore` | Disables `.treeignore` only |
+| `--huwag-gitignore` | Hindi naapektuhan ang `.treeignore` |
+
+---
 
 ## Force-include (`-i`) — Paano isama ang nasa ignore
 
